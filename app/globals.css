@@ -356,6 +356,14 @@ h1 em {
   overflow-wrap: anywhere;
 }
 
+.answer-computa {
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--pink);
+  margin: 0 0 12px;
+}
+
 .answer blockquote {
   margin: 0 0 20px;
   font-family: var(--font-display), Georgia, serif;

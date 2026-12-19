@@ -5,7 +5,7 @@ import RyanIllustration from "./RyanIllustration";
 import { pickQuip } from "@/lib/pick";
 
 const MAX = 500;
-const THINK_MS = 900;
+const THINK_MS = 1400;
 
 const EXAMPLES = [
   "Did you take out the trash?",
@@ -14,12 +14,8 @@ const EXAMPLES = [
   "Should we buy it?",
 ];
 
-const THINKING_LINES = [
-  "Ryan is thinking. Allegedly.",
-  "Ryan is adjusting his cap.",
-  "Ryan heard you. Processing.",
-  "Ryan is stroking his beard.",
-];
+// Ryan consults the computer before every single answer. House rule.
+const COMPUTA = "Computa, what should I do?";
 
 type Phase = "idle" | "thinking" | "answered";
 
@@ -41,7 +37,6 @@ export default function AskRyan() {
   const [asked, setAsked] = useState("");
   const [answer, setAnswer] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
-  const [thinkingLine, setThinkingLine] = useState(THINKING_LINES[0]);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const seen = useRef<string[]>([]);
@@ -66,9 +61,6 @@ export default function AskRyan() {
     setError("");
     setCopied(false);
     setAsked(q);
-    setThinkingLine(
-      THINKING_LINES[Math.floor(Math.random() * THINKING_LINES.length)],
-    );
     setPhase("thinking");
 
     const wait = new Promise((r) => setTimeout(r, THINK_MS));
@@ -114,7 +106,7 @@ export default function AskRyan() {
   }
 
   async function copy() {
-    const text = `Q: ${asked}\nRyan: "${answer}"\n\naskryan · ${location.host}`;
+    const text = `Q: ${asked}\nRyan: "${COMPUTA}"\nRyan: "${answer}"\n\naskryan · ${location.host}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -197,14 +189,17 @@ export default function AskRyan() {
         <div className="answer-slot" ref={answerRef} aria-live="polite">
           {thinking && (
             <div className="answer answer--thinking">
-              <p className="answer-label">One sec</p>
-              <p className="answer-thinking">{thinkingLine}</p>
+              <p className="answer-label">Ryan, to his computer</p>
+              <p className="answer-thinking">&ldquo;{COMPUTA}&rdquo;</p>
             </div>
           )}
           {phase === "answered" && (
             <div className="answer" key={answer}>
               <p className="answer-label">Ryan says</p>
               <p className="answer-q">&ldquo;{asked}&rdquo;</p>
+              <p className="answer-computa">
+                Ryan: &ldquo;{COMPUTA}&rdquo;
+              </p>
               <blockquote>{answer}</blockquote>
               <div className="answer-actions">
                 <button type="button" className="btn btn--ghost" onClick={copy}>

@@ -36,8 +36,8 @@ Top to bottom:
 2. Illustrated Ryan (SVG): bald, beard, newsie cap, tinted shades, pink striped shirt, green tile background.
 3. Headline "Have you asked Ryan?" + short intro.
 4. Question box. 500 char cap, live counter, "Ryan is available" status. Enter submits, Shift+Enter is a newline.
-5. Button "Ask Ryan". Ryan's head wobbles for ~0.9s (the 8 ball shake), then the answer card reveals.
-6. Answer card: the question echoed back, the quip in big type, three actions: Copy answer / Ask again / New question.
+5. Button "Ask Ryan". Ryan's head wobbles for ~1.4s (the 8 ball shake) while he says **"Computa, what should I do?"**, then the answer card reveals.
+6. Answer card: the question echoed back, Ryan's "Computa, what should I do?" line, the quip in big type, three actions: Copy answer / Ask again / New question.
 7. "Try a question" chips. Tapping one fills the box and asks.
 8. Footer: disclaimer + plain notice that questions are saved.
 
@@ -48,12 +48,14 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 |---|---|
 | Idle | Form, chips |
 | Empty submit | Inline error, focus back to box |
-| Thinking | Head wobble, "Ryan is thinking. Allegedly." |
+| Thinking | Head wobble, "Computa, what should I do?" |
 | Answered | Answer card, scrolls into view |
 | API down / offline | Still answers (picked in the browser). Not logged. |
 | Throttled (429) | "Easy. Ryan needs a minute." |
 
 ## 5. The quips
+
+**House rule:** every request comes with "Computa, what should I do?". Ryan says it before every answer, it stays on the answer card, and it is in the copied text. One constant: `COMPUTA` in `components/AskRyan.tsx`.
 
 - 250 total, in `lib/quips.ts`. Check with `npm run check:quips` (count, dupes, length).
 - Max length 90 chars. Longest today is 72.
