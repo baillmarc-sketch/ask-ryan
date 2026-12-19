@@ -17,15 +17,16 @@ Works with no env vars (answers still served, nothing logged).
 
 ## Logging
 
-1. Run `supabase/migrations/0001_ask_ryan_questions.sql` on a Supabase project.
-2. Set on Vercel (and in `.env.local` for local dev):
+Postgres (Neon via Vercel Storage). Set `DATABASE_URL` and that's it. The app creates the `ask_ryan_questions` table on its first write.
 
-```
-SUPABASE_URL=https://<ref>.supabase.co
-SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-```
+- Vercel: Storage tab > Create Database > Neon > connect to this project. `DATABASE_URL` is injected. Redeploy.
+- Local: put `DATABASE_URL=postgres://...` in `.env.local`.
 
-The key can insert only. Read the log in the Supabase table editor: `ask_ryan_questions`.
+Read the log in the Neon SQL editor:
+
+```sql
+select created_at, question, quip_text from ask_ryan_questions order by created_at desc limit 100;
+```
 
 ## Editing quips
 

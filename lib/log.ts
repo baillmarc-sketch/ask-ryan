@@ -1,11 +1,14 @@
-// Question log. Writes one row per ask to Supabase over its REST API.
-// No SDK on purpose: it is a single insert.
+// Question log. One row per ask, written to Postgres (Neon via Vercel Storage).
 //
-// Env (server only):
-//   SUPABASE_URL              e.g. https://xxxx.supabase.co
-//   SUPABASE_PUBLISHABLE_KEY  the sb_publishable_... key (insert-only via RLS)
+// Env (server only, injected by the Vercel + Neon integration):
+//   DATABASE_URL   pooled Postgres connection string
 //
-// If either is missing, logging is skipped and the site still works.
+// If it is missing, logging is skipped and the site still works.
+// The table is created on first write, so there is no migration to run.
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { Pool } from "pg";
 
 export type AskLog = {
   question: string;
@@ -20,33 +23,61 @@ export type AskLog = {
   user_agent: string | null;
 };
 
-export function loggingEnabled(): boolean {
-  return Boolean(
-    process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY,
-  );
+function connectionString(): string | undefined {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL;
+}
+
+let pool: Pool | null = null;
+let ready: Promise<unknown> | null = null;
+
+function getPool(url: string): Pool {
+  pool ??= new Pool({
+    connectionString: url,
+    max: 3,
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 5_000,
+  });
+  return pool;
+}
+
+// Runs db/schema.sql once per server instance. Every statement in it is
+// idempotent, so repeat runs are harmless.
+function ensureSchema(db: Pool): Promise<unknown> {
+  ready ??= db
+    .query(readFileSync(path.join(process.cwd(), "db/schema.sql"), "utf8"))
+    .catch((err) => {
+      ready = null;
+      throw err;
+    });
+  return ready;
 }
 
 export async function logAsk(row: AskLog): Promise<boolean> {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return false;
+  const url = connectionString();
+  if (!url) return false;
 
   try {
-    const res = await fetch(`${url}/rest/v1/ask_ryan_questions`, {
-      method: "POST",
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal",
-      },
-      body: JSON.stringify(row),
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!res.ok) {
-      console.error("ask log failed", res.status, await res.text());
-      return false;
-    }
+    const db = getPool(url);
+    // A schema hiccup (two cold starts racing) should not cost us the row.
+    await ensureSchema(db).catch((err) => console.error("ask schema failed", err));
+    await db.query(
+      `insert into ask_ryan_questions
+         (question, quip_id, quip_text, quip_category, matched_category,
+          source, session_id, country, referrer, user_agent)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [
+        row.question,
+        row.quip_id,
+        row.quip_text,
+        row.quip_category,
+        row.matched_category,
+        row.source,
+        row.session_id,
+        row.country,
+        row.referrer,
+        row.user_agent,
+      ],
+    );
     return true;
   } catch (err) {
     console.error("ask log failed", err);

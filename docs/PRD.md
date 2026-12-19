@@ -20,7 +20,7 @@ Reference: trustyourwife.com (advice site for husbands, answer is always "ask yo
 **Non-goals (v1)**
 - No AI-generated answers. Canned only. Randomness is the joke.
 - No accounts, no comments, no user content shown publicly.
-- No admin UI. Read the log in the Supabase table editor.
+- No admin UI. Read the log in the Neon SQL editor (Vercel > Storage).
 
 ## 3. Who it's for
 
@@ -95,10 +95,10 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 | Styling | One plain CSS file | One page. No Tailwind needed. |
 | Fonts | Playfair Display, Newsreader, IBM Plex Mono via `next/font` | Newspaper feel, self-hosted at build |
 | API | `POST /api/ask` (Node runtime) | Picks the quip and logs in one call |
-| Database | Supabase Postgres, REST insert, no SDK | One insert. No dependency. |
+| Database | Neon Postgres via Vercel Storage, `pg` driver | Lives inside Vercel, free tier, env var injected automatically |
 | Hosting | Vercel, team `Stint` | Asked for |
 
-Runtime deps: `next`, `react`, `react-dom`. That's it.
+Runtime deps: `next`, `react`, `react-dom`, `pg`. That's it.
 
 ```
 app/
@@ -113,9 +113,9 @@ components/
 lib/
   quips.ts            the 250
   pick.ts             routing + random selection
-  log.ts              Supabase REST insert
-supabase/migrations/
-  0001_ask_ryan_questions.sql
+  log.ts              Postgres insert, creates the table on first write
+db/
+  schema.sql          table + views (idempotent, run by the app)
 scripts/check-quips.mjs
 ```
 
@@ -142,7 +142,7 @@ Logging runs in `after()` so a slow database never delays the answer. If the env
 
 ## 7. Data scheme
 
-Table `public.ask_ryan_questions` (migration in `supabase/migrations/`).
+Table `ask_ryan_questions`. Defined in `db/schema.sql`. The app runs that file on its first write per server instance, so there is no migration step. Keep every statement re-runnable (`if not exists`, `create or replace`).
 
 | Column | Type | Notes |
 |---|---|---|
@@ -160,15 +160,15 @@ Table `public.ask_ryan_questions` (migration in `supabase/migrations/`).
 | user_agent | text null | |
 
 - Index on `created_at desc`.
-- RLS on. One policy: `anon` may **insert**. No select / update / delete policy, so the site key can't read the log.
+- The connection string is server only. The browser never touches the database, it only calls `/api/ask`.
 - Views: `ask_ryan_daily` (questions + visitors per day), `ask_ryan_top_quips` (most served).
 - **Not stored:** IP address, names, emails, cookies.
 
-Env vars (Vercel project, server only):
+Env var (Vercel project, server only, injected by the Neon integration):
 ```
-SUPABASE_URL=
-SUPABASE_PUBLISHABLE_KEY=
+DATABASE_URL=
 ```
+`POSTGRES_URL` is read as a fallback.
 
 Useful queries
 ```sql
@@ -185,7 +185,7 @@ select coalesce(matched_category, 'none') as topic, count(*) from ask_ryan_quest
 | Log spam / bots | 500 char cap, per-instance throttle (20 / min per session). Weak across instances. Add a Vercel Firewall rate limit rule on `/api/ask` if it gets hit. |
 | People typing private stuff | Footer says questions are saved. No IPs stored. |
 | Ryan's likeness | Illustration only. The repo is public, so the source photos are deliberately not committed. Get Ryan's OK before using a photo or his full name anywhere public. |
-| Free tier limits | Supabase free pauses after ~1 week idle. Site keeps working, logging silently stops. Check the project if the log goes quiet. |
+| Free tier limits | Neon free scales to zero when idle and wakes on the next write (first log after a quiet spell is slower, the answer is not). If logging ever fails the site keeps answering; check Vercel runtime logs for `ask log failed`. |
 | Quip edits breaking history | Append only. `quip_text` is snapshotted per row as a backstop. |
 
 ## 9. Status + what's next
@@ -194,19 +194,20 @@ select coalesce(matched_category, 'none') as topic, count(*) from ask_ryan_quest
 - [x] Site, all states, mobile + desktop
 - [x] 250 quips + topic routing + no-repeat
 - [x] `/api/ask` with validation, throttle, logging hook
-- [x] DB migration written
+- [x] DB schema + self-creating table
 - [x] Local build + browser check
+- [x] Logging verified end to end against local Postgres 16
 
 **Open (see the chat handoff for current state)**
-- [ ] Database live + env vars set on Vercel (blocked on a DB decision: Supabase org is at its 2 free project limit)
-- [ ] Production deploy on the short URL
-- [ ] Merge the working branch to `main` so Vercel auto-deploys
+- [ ] Vercel project created from the repo (needs the account owner; the connector can't create projects)
+- [ ] Neon database added under Storage and connected to the project
+- [ ] Redeploy, ask one question, confirm a row in `ask_ryan_questions`
 
 **Backlog, in order**
 1. Real Ryan-isms. Collect 20 to 30 actual catchphrases, append to `lib/quips.ts`.
 2. OG share image (`app/opengraph-image.tsx`): illustration + "Have you asked Ryan?" so the link looks good in a group chat.
 3. Share button using the Web Share API on mobile (copy stays as fallback).
-4. `/log` page behind a password for reading questions without opening Supabase.
+4. `/log` page behind a password for reading questions without opening the SQL editor.
 5. Vercel Firewall rate limit on `/api/ask`.
 6. Custom domain (askryan.something). `ask-ryan.vercel.app` until then.
 7. Stretch: "Ryan's greatest hits" page from `ask_ryan_top_quips`.
@@ -217,5 +218,5 @@ select coalesce(matched_category, 'none') as topic, count(*) from ask_ryan_quest
 - 250 unique quips. `npm run check:quips` passes.
 - Each ask creates one row with question, quip, timestamp.
 - Site still answers with the database down.
-- The public key can insert but can't read the log.
+- No database credentials reach the browser.
 - No console errors. No horizontal scroll at 390px.
