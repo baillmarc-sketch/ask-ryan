@@ -5,7 +5,6 @@ import { QUIPS, QUIPS_BY_CATEGORY, type Category, type Quip } from "./quips";
 // a lost-things answer. The rest of the time Ryan answers at random, which is
 // the joke.
 const ROUTES: [Category, RegExp][] = [
-  ["bread", /\b(bread|bak(e|ing|ed)|challah|dough|loaf|sourdough|carbs?)\b/i],
   ["hat", /\b(hat|cap|bald|beard|hair|shave|sunglasses)\b/i],
   [
     "chores",
@@ -52,7 +51,7 @@ export function isGamingQuestion(question: string): boolean {
   return GAMING.some((pattern) => pattern.test(q));
 }
 
-const GENERAL: Category[] = ["yes", "no", "maybe", "wild"];
+const GENERAL: Category[] = ["yes", "no", "maybe", "wild", "bro"];
 
 export function routeCategory(question: string): Category | null {
   if (isGamingQuestion(question)) return "gaming";
@@ -69,7 +68,7 @@ function sample<T>(items: T[]): T {
 /**
  * Pick Ryan's answer.
  * - Topic matched: 70% from that topic, 30% from the general pool.
- * - No match: 80% general pool, 20% anything (so bread and hat jokes surface).
+ * - No match: 80% general pool, 20% anything (so the hat and topic jokes surface).
  * `avoid` is the list of ids this visitor saw recently, so no back-to-back repeats.
  * Exception: gaming questions always get a gaming (yes) answer. No dice roll.
  */

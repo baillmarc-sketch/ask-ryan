@@ -12,7 +12,7 @@ Reference: trustyourwife.com (advice site for husbands, answer is always "ask yo
 
 **Goals**
 - Funny in one tap. Zero learning curve.
-- Feels like Ryan specifically (cap, beard, bald, bread), not a generic husband.
+- Feels like Ryan specifically (cap, beard, bald), not a generic husband.
 - Every question logged to a database so we can read them later.
 - Short shareable URL on Vercel.
 - Cheap to run. Free tier everything.
@@ -59,7 +59,7 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 
 - 250 general + 15 gaming (265 total), in `lib/quips.ts`. Check with `npm run check:quips` (count, dupes, length).
 - Max length 90 chars. Longest today is 72.
-- Voice: dry, short sentences, self-aware, affectionate. Never mean, never at the asker's expense. No "ball and chain" stuff.
+- Voice: dry, sassy, a little bro-y. Short sentences. A touch vulgar: shit, damn, hell, ass are fine, used in maybe one line in six. No f-bombs, no slurs, nothing sexual, no "ball and chain" stuff. He can roast the asker a little, but it stays affectionate.
 
 | Category | Count | Flavor |
 |---|---|---|
@@ -72,14 +72,14 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 | lost | 20 | "It's wherever you left it." |
 | right | 25 | Arguments, listening, directions |
 | chores | 20 | Trash, dishwasher, thermostat |
-| bread | 15 | Challah / baking |
 | hat | 10 | Cap, bald, beard, shades |
 | wild | 10 | Deflections |
+| bro | 15 | Pure sass ("Skill issue.") |
 | gaming | 15 | Always yes. Not part of the 250. See hard rule below. |
 
 **Selection logic** (`lib/pick.ts`)
 - Keyword regex maps a question to a topic (first match wins).
-- Topic matched: 70% from that topic, 30% from the general pool (yes / no / maybe / wild).
+- Topic matched: 70% from that topic, 30% from the general pool (yes / no / maybe / wild / bro).
 - No match: 80% general pool, 20% anything.
 - The browser sends the last 30 quip ids it saw. Server avoids those, so no quick repeats.
 
@@ -88,7 +88,6 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 **Quip ids** are `category-NN` (e.g. `lost-04`) and are written to the log. Append only. Never reorder or delete, or old log rows point at the wrong joke.
 
 **Assumptions to confirm with someone who knows Ryan**
-- He bakes challah (from the apron + loaves photo). If not, cut or swap the `bread` set.
 - Shades in the illustration come from the cap photo. He wears clear round glasses in the other one.
 - Real Ryan-isms beat generic ones. Swap in 20 to 30 actual catchphrases (see backlog).
 
