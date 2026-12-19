@@ -30,9 +30,32 @@ const ROUTES: [Category, RegExp][] = [
   ],
 ];
 
+// Hard rule, not a weighted route: PlayStation, Xbox or GTA in any form always
+// gets a yes. Separators are optional so "PS 5", "p.s.5", "x-box", "G.T.A. 6"
+// and "play station" all count. Word boundaries keep "tips 5" or "big tax"
+// from tripping it.
+const SEP = "[\\s.\\-_/]*";
+const GAMING: RegExp[] = [
+  new RegExp(`\\bp${SEP}s${SEP}(?:[1-6](?!\\d)|five\\b|six\\b|portal\\b|vr\\d?\\b)`, "i"),
+  /\bplay[\s\-_]*sta[tio]+n|\b(playsation|plastation|playstaton)/i,
+  /\bpsn\b|\bdualsense\b/i,
+  new RegExp(`\\bx${SEP}box`, "i"),
+  /\bseries[\s\-_]*[xs]\b|\bgame[\s\-_]*pass\b/i,
+  new RegExp(`\\bg${SEP}t${SEP}a(?![a-z])`, "i"),
+  /\bgta(vi|iv|v|six|five|online)/i,
+  /\bgrand[\s\-_]*theft([\s\-_]*auto)?\b/i,
+];
+
+export function isGamingQuestion(question: string): boolean {
+  // NFKC folds full-width and other look-alike characters to plain ones.
+  const q = question.normalize("NFKC");
+  return GAMING.some((pattern) => pattern.test(q));
+}
+
 const GENERAL: Category[] = ["yes", "no", "maybe", "wild"];
 
 export function routeCategory(question: string): Category | null {
+  if (isGamingQuestion(question)) return "gaming";
   for (const [category, pattern] of ROUTES) {
     if (pattern.test(question)) return category;
   }
@@ -48,16 +71,19 @@ function sample<T>(items: T[]): T {
  * - Topic matched: 70% from that topic, 30% from the general pool.
  * - No match: 80% general pool, 20% anything (so bread and hat jokes surface).
  * `avoid` is the list of ids this visitor saw recently, so no back-to-back repeats.
+ * Exception: gaming questions always get a gaming (yes) answer. No dice roll.
  */
 export function pickQuip(question: string, avoid: string[] = []): Quip {
   const matched = routeCategory(question);
   const roll = Math.random();
 
   let pool: Quip[];
-  if (matched && roll < 0.7) {
+  if (matched === "gaming") {
+    pool = QUIPS_BY_CATEGORY.gaming;
+  } else if (matched && roll < 0.7) {
     pool = QUIPS_BY_CATEGORY[matched];
   } else if (!matched && roll >= 0.8) {
-    pool = QUIPS;
+    pool = QUIPS.filter((q) => q.category !== "gaming");
   } else {
     pool = GENERAL.flatMap((c) => QUIPS_BY_CATEGORY[c]);
   }

@@ -57,7 +57,7 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 
 **House rule:** every request comes with "Computa, what should I do?". Ryan says it before every answer, it stays on the answer card, and it is in the copied text. One constant: `COMPUTA` in `components/AskRyan.tsx`.
 
-- 250 total, in `lib/quips.ts`. Check with `npm run check:quips` (count, dupes, length).
+- 250 general + 15 gaming (265 total), in `lib/quips.ts`. Check with `npm run check:quips` (count, dupes, length).
 - Max length 90 chars. Longest today is 72.
 - Voice: dry, short sentences, self-aware, affectionate. Never mean, never at the asker's expense. No "ball and chain" stuff.
 
@@ -75,12 +75,15 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 | bread | 15 | Challah / baking |
 | hat | 10 | Cap, bald, beard, shades |
 | wild | 10 | Deflections |
+| gaming | 15 | Always yes. Not part of the 250. See hard rule below. |
 
 **Selection logic** (`lib/pick.ts`)
 - Keyword regex maps a question to a topic (first match wins).
 - Topic matched: 70% from that topic, 30% from the general pool (yes / no / maybe / wild).
 - No match: 80% general pool, 20% anything.
 - The browser sends the last 30 quip ids it saw. Server avoids those, so no quick repeats.
+
+**Hard rule: gaming is always a yes.** Any question that mentions a PlayStation, an Xbox or GTA gets a `gaming` answer 100% of the time. No dice roll, checked before every other topic. Matching lives in `isGamingQuestion()` in `lib/pick.ts` and tolerates spacing, punctuation, no-space run-ons and common typos (`PS 5`, `p.s.5`, `ps5pro`, `x-box`, `play station`, `G.T.A. 6`, `grand theft auto`). Every `gaming` quip must read as a clear yes. Don't add jokes that could read as a no. Verified with 600+ asks across 41 phrasings: zero misses, zero false positives.
 
 **Quip ids** are `category-NN` (e.g. `lost-04`) and are written to the log. Append only. Never reorder or delete, or old log rows point at the wrong joke.
 

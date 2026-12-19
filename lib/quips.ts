@@ -1,4 +1,4 @@
-// The Ryan canon. 250 quips, magic 8 ball style, all in Ryan's voice.
+// The Ryan canon. 250 quips plus 15 always-yes gaming answers, magic 8 ball style, all in Ryan's voice.
 //
 // Rules for editing:
 // - Only APPEND to a category. Quip ids are `${category}-${index}` and are
@@ -19,7 +19,8 @@ export type Category =
   | "chores"
   | "bread"
   | "hat"
-  | "wild";
+  | "wild"
+  | "gaming";
 
 export type Quip = { id: string; category: Category; text: string };
 
@@ -320,6 +321,27 @@ const CANON: Record<Category, string[]> = {
     "In my professional opinion, which I don't have: sure.",
     "I'm going to answer a different question, confidently.",
     "That's a great question. Anyway.",
+  ],
+
+  // 15. The one topic where Ryan never wavers. Served 100% of the time for any
+  // question that mentions a PlayStation, an Xbox or GTA (see lib/pick.ts).
+  // Every line here must be a clear yes. No maybes, no jokes that read as no.
+  gaming: [
+    "Yes. Buy it. This is the one thing I'm sure about.",
+    "Buy it. Today. I'll clear the shelf.",
+    "Absolutely. That's not a want. That's infrastructure.",
+    "Yes. Get the extra controller too. For me.",
+    "Do it. I've never been more certain, and I've been certain a lot.",
+    "Yes. Easiest question I've had all day.",
+    "Buy it. I already cleared it with myself.",
+    "One hundred percent. No notes. Add to cart.",
+    "Yes. It pays for itself in happiness. That's real math.",
+    "Get it. Life's short. Load times are shorter now.",
+    "Yes. Don't come over and play mine. Buy your own.",
+    "Approved. Stamped. Notarized. Buy it.",
+    "Yes. I'll help set it up. I'll need to test it for a few hours.",
+    "Buy it. Nobody's ever regretted this. I refuse to look that up.",
+    "Yes. Final answer. Order it before anyone talks you out of it.",
   ],
 };
 
