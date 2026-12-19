@@ -58,6 +58,10 @@ export async function POST(request: Request) {
     ? input.avoid.filter((v): v is string => typeof v === "string").slice(0, 30)
     : [];
   const source = input.source === "example" ? "example" : "typed";
+  const round =
+    typeof input.round === "number" && Number.isFinite(input.round)
+      ? Math.max(0, Math.min(50, Math.floor(input.round)))
+      : 0;
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   if (throttled(sessionId ?? ip ?? "anon")) {
@@ -67,7 +71,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const quip = pickQuip(question, avoid);
+  const quip = pickQuip(question, avoid, round);
 
   // Log after the response is sent so a slow database never slows the answer.
   // The IP is used for the throttle above and is never stored.
@@ -79,6 +83,7 @@ export async function POST(request: Request) {
       quip_category: quip.category,
       matched_category: routeCategory(question),
       source,
+      ask_round: round,
       session_id: sessionId,
       country: clip(request.headers.get("x-vercel-ip-country"), 2),
       referrer: clip(request.headers.get("referer"), 300),
@@ -86,5 +91,9 @@ export async function POST(request: Request) {
     }),
   );
 
-  return NextResponse.json({ id: quip.id, text: quip.text });
+  return NextResponse.json({
+    id: quip.id,
+    title: quip.title,
+    sub: quip.sub,
+  });
 }

@@ -1,4 +1,5 @@
-// Ryan, illustrated. Bald, bearded, newsie cap, tinted shades, pink stripes.
+// Ryan, illustrated. Bald, bearded, newsie cap, tinted shades, pink stripes,
+// and a pair of horns the cap can't quite hide.
 // Pure SVG so it stays sharp and can be animated from CSS (.ryan-head wobbles
 // while he "thinks").
 
@@ -7,7 +8,7 @@ export default function RyanIllustration({ thinking }: { thinking: boolean }) {
     <svg
       viewBox="0 0 320 320"
       role="img"
-      aria-label="Illustration of Ryan: bald, bearded, wearing a newsie cap and tinted sunglasses"
+      aria-label="Illustration of Ryan: bald, bearded, wearing a newsie cap and tinted sunglasses, with small devil horns"
       className={thinking ? "ryan ryan--thinking" : "ryan"}
     >
       <defs>
@@ -43,9 +44,9 @@ export default function RyanIllustration({ thinking }: { thinking: boolean }) {
           height="40"
           patternUnits="userSpaceOnUse"
         >
-          <rect width="40" height="40" fill="#1F5A44" />
-          <path d="M0 0H40V40H0Z" fill="none" stroke="#2C6E55" strokeWidth="2" />
-          <path d="M0 -5 L5 0 L0 5 L-5 0Z M40 -5 L45 0 L40 5 L35 0Z M0 35 L5 40 L0 45 L-5 40Z M40 35 L45 40 L40 45 L35 40Z" fill="#F0B7C4" />
+          <rect width="40" height="40" fill="#7A130D" />
+          <path d="M0 0H40V40H0Z" fill="none" stroke="#93190F" strokeWidth="2" />
+          <path d="M0 -5 L5 0 L0 5 L-5 0Z M40 -5 L45 0 L40 5 L35 0Z M0 35 L5 40 L0 45 L-5 40Z M40 35 L45 40 L40 45 L35 40Z" fill="#17140F" />
         </pattern>
       </defs>
 
@@ -124,6 +125,22 @@ export default function RyanIllustration({ thinking }: { thinking: boolean }) {
           <path d="M154 126 Q160 121 166 126" fill="none" stroke="#17140F" strokeWidth="7" />
           <path d="M116 142 L132 124 M174 142 L190 124" stroke="#D08A4A" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
 
+          {/* horns */}
+          <path
+            d="M104 70 C90 58 84 40 90 20 C100 38 112 48 128 54 Z"
+            fill="#E8291C"
+            stroke="#17140F"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M216 70 C230 58 236 40 230 20 C220 38 208 48 192 54 Z"
+            fill="#E8291C"
+            stroke="#17140F"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+
           {/* newsie cap */}
           <path
             d="M84 108 C80 52 132 44 160 46 C188 44 240 52 236 108 C212 96 108 96 84 108 Z"
@@ -143,7 +160,7 @@ export default function RyanIllustration({ thinking }: { thinking: boolean }) {
         </g>
       </g>
 
-      <circle cx="160" cy="160" r="152" fill="none" stroke="#17140F" strokeWidth="6" />
+      <circle cx="160" cy="160" r="152" fill="none" stroke="#E8291C" strokeWidth="5" />
     </svg>
   );
 }

@@ -6,7 +6,7 @@ Status: v1 built. This doc is the handoff. Read top to bottom once, then work fr
 
 A parody advice site. You ask a question, Ryan answers. Ryan is a husband. His answers are 250 canned husband-isms served magic 8 ball style. Every question gets logged.
 
-Reference: trustyourwife.com (advice site for husbands, answer is always "ask your wife"). Ask Ryan is the flip: the husband answers, confidently, and only sometimes to the question asked.
+Reference: trustyourwife.com (advice site for husbands, answer is always "ask your wife"), plus its sibling askyourbrother.com. Ask Ryan is the evil twin: the angel site tells you to check with your wife, Ryan is the devil on your shoulder telling you to do it anyway.
 
 ## 2. Goals / non-goals
 
@@ -29,26 +29,53 @@ Reference: trustyourwife.com (advice site for husbands, answer is always "ask yo
 
 ## 4. Experience
 
-Single page. Newspaper advice column look ("Late Edition"), a nod to the newsie cap.
+**Design brief: the devil to trustyourwife.com's angel.** Same bones as the angel site so the pairing reads instantly: top bar with logo + tagline, eyebrow, big two-line headline with one highlighted serif word, a soft rounded card, bold sans UI, serif answers in a tinted box, outline pill buttons, example cards. Everything else is inverted.
+
+| Angel (trustyourwife) | Devil (Ask Ryan) |
+|---|---|
+| Cream page, white card | Char black page, ember glow, dark card |
+| Sage green | Hellfire red `#E8291C`, ember orange `#FF7A3D` |
+| Heart icon | Heart with horns (`components/DevilHeart.tsx`) |
+| "Wisdom available" | "Bad ideas available" |
+| "Get advice" | "Ask Ryan" |
+| "A suspiciously high success rate" | "A suspiciously low success rate" |
+| "Your official advice" | "Your unofficial advice" |
+| "Ask your wife" | "Do it. Ask forgiveness later." |
+| "Love, listen, repeat." | "Ask, ignore, repeat." |
+
+Fonts: Inter (UI), Source Serif 4 (answers, the highlighted headline word). Colors live as CSS variables at the top of `app/globals.css`.
 
 Top to bottom:
-1. Masthead: "Ask Ryan" + tagline "The answer you were going to get anyway."
-2. Illustrated Ryan (SVG): bald, beard, newsie cap, tinted shades, pink striped shirt, green tile background.
-3. Headline "Have you asked Ryan?" + short intro.
-4. Question box. 500 char cap, live counter, "Ryan is available" status. Enter submits, Shift+Enter is a newline.
-5. Button "Ask Ryan". Ryan's head wobbles for ~1.4s (the 8 ball shake) while he says **"Computa, what should I do?"**, then the answer card reveals.
-6. Answer card: the question echoed back, Ryan's "Computa, what should I do?" line, the quip in big type, three actions: Copy answer / Ask again / New question.
-7. "Try a question" chips. Tapping one fills the box and asks.
-8. Footer: disclaimer + plain notice that questions are saved.
+1. Top bar: horned-heart logo "askryan" + "The advice you shouldn't take."
+2. Hero: eyebrow "Bad advice, from a husband", headline "Have you asked *Ryan?*", intro, and illustrated Ryan (SVG): bald, beard, newsie cap, tinted shades, pink stripes, red horns poking out from behind the cap, hellfire tile background.
+3. Card: "What's on your mind?", 500 char box with the counter inside it, full-width red "Ask Ryan" button. Enter submits, Shift+Enter is a newline.
+4. On ask, Ryan's head wobbles for ~1.4s while he says **"Computa, what should I do?"**, then the answer reveals.
+5. Answer: "Your unofficial advice", the question echoed, then a tinted box with a serif **headline** and a smaller **kicker** line (same two-part shape as the reference). Actions: Copy advice / Another opinion / Ask another question.
+6. "Try a question" example cards. Tapping one fills the box and asks.
+7. Footer: disclaimer + plain notice that questions are saved.
 
-Mirrors the reference site's structure (question box, counter, answer panel with copy + ask another, example chips, cheeky disclaimer). Look, copy and illustration are original.
+### Escalation ("Another opinion")
+
+Asking the same question again escalates, like the reference. Ryan stops answering the question and starts answering you.
+
+| Ask # | Round | What he does |
+|---|---|---|
+| 1 | 0 | Normal answer |
+| 2 | 1 | Another on-topic answer |
+| 3 to 4 | 2 to 3 | Tier 1, amused: "You again?" |
+| 5 to 6 | 4 to 5 | Tier 2, mock-official: "You've been upgraded to Premium Ryan. Same Ryan. He's had a beer." |
+| 7+ | 6+ | Tier 3, done with you: "FINAL NOTICE. Do it. Ask forgiveness later." |
+
+- The browser counts consecutive asks of the same question (case and spacing ignored) and sends `round`. A new question resets it.
+- 24 lines in the `again` category, three tiers of 8, in order. Tier size is `AGAIN_TIER_SIZE` in `lib/quips.ts`.
+- Gaming questions never escalate. They stay a yes forever.
 
 ### States
 | State | What shows |
 |---|---|
 | Idle | Form, chips |
 | Empty submit | Inline error, focus back to box |
-| Thinking | Head wobble, "Computa, what should I do?" |
+| Thinking | Head wobble, "Computa, what should I do?" flickers in the answer box |
 | Answered | Answer card, scrolls into view |
 | API down / offline | Still answers (picked in the browser). Not logged. |
 | Throttled (429) | "Easy. Ryan needs a minute." |
@@ -57,9 +84,9 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 
 **House rule:** every request comes with "Computa, what should I do?". Ryan says it before every answer, it stays on the answer card, and it is in the copied text. One constant: `COMPUTA` in `components/AskRyan.tsx`.
 
-- 250 general + 15 gaming (265 total), in `lib/quips.ts`. Check with `npm run check:quips` (count, dupes, length).
-- Max length 90 chars. Longest today is 72.
-- Voice: dry, sassy, a little bro-y. Short sentences. A touch vulgar: shit, damn, hell, ass are fine, used in maybe one line in six. No f-bombs, no slurs, nothing sexual, no "ball and chain" stuff. He can roast the asker a little, but it stays affectionate.
+- 250 core + 15 gaming + 24 escalation (289 total), in `lib/quips.ts`. Each is `"Headline|Kicker"`. The kicker is optional. Check with `npm run check:quips` (count, dupes, length).
+- Max length 100 chars for headline + kicker combined. Longest today is 85. Keep headlines short enough to sit on two lines on a phone.
+- Voice: the devil on your shoulder. Enabling, dry, sassy, a little bro-y. Short sentences. A touch vulgar: shit, damn, hell, ass are fine, used in maybe one line in six. No f-bombs, no slurs, nothing sexual, no "ball and chain" stuff. He can roast the asker a little, but it stays affectionate.
 
 | Category | Count | Flavor |
 |---|---|---|
@@ -76,6 +103,7 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 | wild | 10 | Deflections |
 | bro | 15 | Pure sass ("Skill issue.") |
 | gaming | 15 | Always yes. Not part of the 250. See hard rule below. |
+| again | 24 | Escalation, three tiers. Not part of the 250. |
 
 **Selection logic** (`lib/pick.ts`)
 - Keyword regex maps a question to a topic (first match wins).
@@ -96,8 +124,8 @@ Mirrors the reference site's structure (question box, counter, answer panel with
 | Piece | Choice | Why |
 |---|---|---|
 | Framework | Next.js 16 (App Router), TypeScript | Native on Vercel |
-| Styling | One plain CSS file | One page. No Tailwind needed. |
-| Fonts | Playfair Display, Newsreader, IBM Plex Mono via `next/font` | Newspaper feel, self-hosted at build |
+| Styling | One plain CSS file, CSS variables for the palette | One page. No Tailwind needed. |
+| Fonts | Inter + Source Serif 4 via `next/font` | Mirrors the angel site's sans + serif pairing, self-hosted at build |
 | API | `POST /api/ask` (Node runtime) | Picks the quip and logs in one call |
 | Database | Neon Postgres via Vercel Storage, `pg` driver | Lives inside Vercel, free tier, env var injected automatically |
 | Hosting | Vercel, team `Stint` | Asked for |
@@ -114,6 +142,7 @@ app/
 components/
   AskRyan.tsx         client: form, states, answer card, chips
   RyanIllustration.tsx  the SVG
+  DevilHeart.tsx      horned heart icon
 lib/
   quips.ts            the 250
   pick.ts             routing + random selection
@@ -129,16 +158,17 @@ scripts/check-quips.mjs
 
 Request
 ```json
-{ "question": "Where are my keys?", "source": "typed", "sessionId": "uuid", "avoid": ["lost-04"] }
+{ "question": "Where are my keys?", "source": "typed", "round": 0, "sessionId": "uuid", "avoid": ["lost-04"] }
 ```
 - `question` required, 1 to 500 chars after trim.
 - `source` is `typed` or `example`.
+- `round` is how many times in a row this question has been asked. 0 = first. Clamped to 0..50.
 - `sessionId` anonymous random id from localStorage. Optional.
 - `avoid` recent quip ids. Optional.
 
 Response `200`
 ```json
-{ "id": "lost-04", "text": "Top drawer. No. The other top drawer." }
+{ "id": "lost-04", "title": "Top drawer.", "sub": "No. The other top drawer." }
 ```
 Errors: `400` (empty / too long / bad JSON), `429` (throttled). Body is `{ "error": "..." }`.
 
@@ -158,6 +188,7 @@ Table `ask_ryan_questions`. Defined in `db/schema.sql`. The app runs that file o
 | quip_category | text | Category of the served quip |
 | matched_category | text null | What the keyword router matched, if anything |
 | source | text | `typed` or `example` |
+| ask_round | integer | 0 = first ask of that question. Higher = they kept pushing. |
 | session_id | text null | Anonymous browser id |
 | country | text null | 2 letter code from Vercel's geo header |
 | referrer | text null | |
@@ -219,7 +250,9 @@ select coalesce(matched_category, 'none') as topic, count(*) from ask_ryan_quest
 ## 10. Acceptance (v1)
 
 - Ask a question, get an answer in about a second, on phone and desktop.
-- 250 unique quips. `npm run check:quips` passes.
+- 250 unique core quips. `npm run check:quips` passes.
+- Asking the same question 7 times walks through all three escalation tiers.
+- A PS5 / Xbox / GTA question is a yes on every ask, including repeats.
 - Each ask creates one row with question, quip, timestamp.
 - Site still answers with the database down.
 - No database credentials reach the browser.

@@ -19,6 +19,10 @@ create table if not exists ask_ryan_questions (
   user_agent       text
 );
 
+-- How many times in a row the visitor had asked this same question (0 = first).
+alter table ask_ryan_questions
+  add column if not exists ask_round integer not null default 0;
+
 create index if not exists ask_ryan_questions_created_at_idx
   on ask_ryan_questions (created_at desc);
 

@@ -1,23 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DevilHeart } from "./DevilHeart";
 import RyanIllustration from "./RyanIllustration";
 import { pickQuip } from "@/lib/pick";
 
 const MAX = 500;
 const THINK_MS = 1400;
 
-const EXAMPLES = [
-  "Did you take out the trash?",
-  "Where should we eat?",
-  "Are you even listening?",
-  "Should we buy it?",
-];
-
 // Ryan consults the computer before every single answer. House rule.
 const COMPUTA = "Computa, what should I do?";
 
+const EXAMPLES = [
+  { icon: "💸", text: "Should I buy it?" },
+  { icon: "🎮", text: "Should I buy a PS5?" },
+  { icon: "🗑️", text: "Did you take out the trash?" },
+  { icon: "🍕", text: "What should we eat?" },
+];
+
 type Phase = "idle" | "thinking" | "answered";
+type Answer = { id: string; title: string; sub: string };
 
 function getSessionId(): string | null {
   try {
@@ -32,22 +34,26 @@ function getSessionId(): string | null {
   }
 }
 
+const normalize = (q: string) => q.trim().toLowerCase().replace(/\s+/g, " ");
+
 export default function AskRyan() {
   const [question, setQuestion] = useState("");
   const [asked, setAsked] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState<Answer | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const seen = useRef<string[]>([]);
+  // How many times in a row the same question has been asked. Drives escalation.
+  const streak = useRef({ question: "", round: 0 });
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (phase === "answered") {
+    if (phase !== "idle") {
       answerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [phase]);
+  }, [phase, answer]);
 
   async function ask(text: string, source: "typed" | "example") {
     const q = text.trim();
@@ -58,13 +64,16 @@ export default function AskRyan() {
     }
     if (phase === "thinking") return;
 
+    const key = normalize(q);
+    const round = streak.current.question === key ? streak.current.round + 1 : 0;
+
     setError("");
     setCopied(false);
     setAsked(q);
     setPhase("thinking");
 
     const wait = new Promise((r) => setTimeout(r, THINK_MS));
-    let quip: { id: string; text: string };
+    let quip: Answer;
 
     try {
       const res = await fetch("/api/ask", {
@@ -73,6 +82,7 @@ export default function AskRyan() {
         body: JSON.stringify({
           question: q,
           source,
+          round,
           sessionId: getSessionId(),
           avoid: seen.current,
         }),
@@ -88,12 +98,13 @@ export default function AskRyan() {
       quip = await res.json();
     } catch {
       // Offline or the API is down: Ryan still answers, the ask just isn't logged.
-      quip = pickQuip(q, seen.current);
+      quip = pickQuip(q, seen.current, round);
     }
 
     await wait;
+    streak.current = { question: key, round };
     seen.current = [quip.id, ...seen.current].slice(0, 30);
-    setAnswer(quip.text);
+    setAnswer({ id: quip.id, title: quip.title, sub: quip.sub });
     setPhase("answered");
   }
 
@@ -106,7 +117,9 @@ export default function AskRyan() {
   }
 
   async function copy() {
-    const text = `Q: ${asked}\nRyan: "${COMPUTA}"\nRyan: "${answer}"\n\naskryan · ${location.host}`;
+    if (!answer) return;
+    const line = answer.sub ? `${answer.title} ${answer.sub}` : answer.title;
+    const text = `Q: ${asked}\nRyan: "${COMPUTA}"\nRyan: "${line}"\n\n${location.host}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -119,129 +132,149 @@ export default function AskRyan() {
   const thinking = phase === "thinking";
 
   return (
-    <div className="column">
-      <figure className="portrait">
-        <RyanIllustration thinking={thinking} />
-        <figcaption>
-          <strong>Ryan.</strong> Husband. Columnist. Credentials pending.
-        </figcaption>
-      </figure>
+    <>
+      <section className="hero">
+        <div className="hero-copy">
+          <p className="eyebrow">Bad advice, from a husband</p>
+          <h1>
+            Have you
+            <br />
+            asked <em>Ryan?</em>
+          </h1>
+          <p className="lede">
+            Life is complicated. Bad decisions aren&rsquo;t. Ask anything, and
+            we&rsquo;ll point you toward whatever you were going to do anyway.
+          </p>
+        </div>
+        <figure className="portrait">
+          <RyanIllustration thinking={thinking} />
+        </figure>
+      </section>
 
-      <div className="desk">
-        <p className="eyebrow">An advice column, from a husband</p>
-        <h1>
-          Have you
-          <br />
-          asked <em>Ryan?</em>
-        </h1>
-        <p className="lede">
-          Life is complicated. Ryan&rsquo;s answer usually isn&rsquo;t. Ask him
-          anything. He&rsquo;ll respond right away, with total confidence, and
-          only sometimes to the question you asked.
-        </p>
-
+      <section className="card">
         <form
-          className="ask"
           onSubmit={(e) => {
             e.preventDefault();
             ask(question, "typed");
           }}
         >
-          <div className="ask-head">
+          <div className="card-head">
             <label htmlFor="question">What&rsquo;s on your mind?</label>
             <span className="status">
               <i aria-hidden="true" />
-              {thinking ? "Ryan is “listening”" : "Ryan is available"}
+              {thinking ? "Ryan is “listening”" : "Bad ideas available"}
             </span>
           </div>
-          <textarea
-            id="question"
-            ref={inputRef}
-            value={question}
-            maxLength={MAX}
-            rows={3}
-            placeholder="Your question"
-            aria-describedby="question-count"
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                ask(question, "typed");
-              }
-            }}
-          />
-          <div className="ask-foot">
+
+          <div className="field">
+            <textarea
+              id="question"
+              ref={inputRef}
+              value={question}
+              maxLength={MAX}
+              rows={3}
+              placeholder="Your question"
+              aria-describedby="question-count"
+              onChange={(e) => setQuestion(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  ask(question, "typed");
+                }
+              }}
+            />
             <span id="question-count" className="count">
               {question.length} / {MAX}
             </span>
-            <button type="submit" className="btn btn--primary" disabled={thinking}>
-              {thinking ? "Asking…" : "Ask Ryan"}
-            </button>
           </div>
+
+          <button type="submit" className="btn-primary" disabled={thinking}>
+            {thinking ? "Asking…" : "Ask Ryan"}
+            <DevilHeart />
+          </button>
+
           {error && (
             <p className="error" role="alert">
               {error}
             </p>
           )}
-          <p className="fine">Free advice. Confidence level: unearned.*</p>
+          <p className="fine">Free advice. A suspiciously low success rate.*</p>
         </form>
 
         <div className="answer-slot" ref={answerRef} aria-live="polite">
-          {thinking && (
-            <div className="answer answer--thinking">
-              <p className="answer-label">Ryan, to his computer</p>
-              <p className="answer-thinking">&ldquo;{COMPUTA}&rdquo;</p>
-            </div>
-          )}
-          {phase === "answered" && (
-            <div className="answer" key={answer}>
-              <p className="answer-label">Ryan says</p>
-              <p className="answer-q">&ldquo;{asked}&rdquo;</p>
-              <p className="answer-computa">
-                Ryan: &ldquo;{COMPUTA}&rdquo;
-              </p>
-              <blockquote>{answer}</blockquote>
-              <div className="answer-actions">
-                <button type="button" className="btn btn--ghost" onClick={copy}>
-                  {copied ? "Copied" : "Copy answer"}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  onClick={() => ask(asked, "typed")}
-                >
-                  Ask again
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={reset}>
-                  New question
-                </button>
+          {phase !== "idle" && (
+            <div className="advice">
+              <div className="advice-head">
+                <span className="badge" aria-hidden="true">
+                  <DevilHeart />
+                </span>
+                <span>Your unofficial advice</span>
               </div>
+              <p className="advice-q">{asked}</p>
+
+              {thinking ? (
+                <div className="advice-box advice-box--thinking">
+                  <p className="advice-kicker">Ryan, to his computer</p>
+                  <p className="advice-title">&ldquo;{COMPUTA}&rdquo;</p>
+                </div>
+              ) : (
+                answer && (
+                  <div className="advice-box" key={answer.id}>
+                    <p className="advice-kicker">
+                      Ryan: &ldquo;{COMPUTA}&rdquo;
+                    </p>
+                    <p className="advice-title">{answer.title}</p>
+                    {answer.sub && <p className="advice-sub">{answer.sub}</p>}
+                  </div>
+                )
+              )}
+
+              {!thinking && answer && (
+                <div className="advice-actions">
+                  <button type="button" className="btn-ghost" onClick={copy}>
+                    {copied ? "Copied" : "Copy advice"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => ask(asked, "typed")}
+                  >
+                    Another opinion
+                  </button>
+                  <button type="button" className="btn-ghost" onClick={reset}>
+                    Ask another question
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
+      </section>
 
-        <section className="examples" aria-labelledby="examples-title">
-          <h2 id="examples-title">Try a question</h2>
-          <p>Even if you already know what he&rsquo;ll say.</p>
-          <ul>
-            {EXAMPLES.map((ex) => (
-              <li key={ex}>
-                <button
-                  type="button"
-                  className="chip"
-                  disabled={thinking}
-                  onClick={() => {
-                    setQuestion(ex);
-                    ask(ex, "example");
-                  }}
-                >
-                  {ex}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-    </div>
+      <section className="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Try a question</h2>
+        <p>Even if you know you shouldn&rsquo;t.</p>
+        <ul>
+          {EXAMPLES.map((ex) => (
+            <li key={ex.text}>
+              <button
+                type="button"
+                className="example"
+                disabled={thinking}
+                onClick={() => {
+                  setQuestion(ex.text);
+                  ask(ex.text, "example");
+                }}
+              >
+                <span className="example-icon" aria-hidden="true">
+                  {ex.icon}
+                </span>
+                {ex.text}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

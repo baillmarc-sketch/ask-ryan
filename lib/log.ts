@@ -17,6 +17,7 @@ export type AskLog = {
   quip_category: string;
   matched_category: string | null;
   source: "typed" | "example";
+  ask_round: number;
   session_id: string | null;
   country: string | null;
   referrer: string | null;
@@ -63,8 +64,8 @@ export async function logAsk(row: AskLog): Promise<boolean> {
     await db.query(
       `insert into ask_ryan_questions
          (question, quip_id, quip_text, quip_category, matched_category,
-          source, session_id, country, referrer, user_agent)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+          source, ask_round, session_id, country, referrer, user_agent)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
       [
         row.question,
         row.quip_id,
@@ -72,6 +73,7 @@ export async function logAsk(row: AskLog): Promise<boolean> {
         row.quip_category,
         row.matched_category,
         row.source,
+        row.ask_round,
         row.session_id,
         row.country,
         row.referrer,

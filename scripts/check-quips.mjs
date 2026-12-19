@@ -16,10 +16,12 @@ for (const line of body.split("\n")) {
   }
 }
 const dupes = all.filter((t, i) => all.indexOf(t) !== i);
-const long = all.filter((t) => t.length > 90);
+const long = all.filter((t) => t.length > 100);
 console.table(counts);
-console.log("total:", all.length, "| dupes:", dupes.length, "| over 90 chars:", long.length);
+const core = all.length - (counts.gaming || 0) - (counts.again || 0);
+console.log("core:", core, "| total:", all.length, "| dupes:", dupes.length, "| over 100 chars:", long.length);
 console.log("longest:", Math.max(...all.map((t) => t.length)));
 if (dupes.length) console.log(dupes);
 if (long.length) console.log(long);
+if (core !== 250) console.log("WARNING: core count is not 250");
 process.exit(dupes.length ? 1 : 0);

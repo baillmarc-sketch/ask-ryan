@@ -1,29 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Newsreader, Playfair_Display } from "next/font/google";
+import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
-const display = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["800", "900"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-});
-const body = Newsreader({
+const ui = Inter({ subsets: ["latin"], variable: "--font-ui" });
+const serif = Source_Serif_4({
   subsets: ["latin"],
   style: ["normal", "italic"],
-  variable: "--font-body",
-});
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-mono",
+  variable: "--font-serif",
 });
 
 const description =
-  "An advice column, from a husband. Ask Ryan anything. He'll answer right away, with total confidence.";
+  "Bad advice, from a husband. Ask Ryan anything. He'll point you toward whatever you were going to do anyway.";
 
 export const metadata: Metadata = {
-  title: "Ask Ryan · The answer you were going to get anyway",
+  title: "Ask Ryan · The advice you shouldn't take",
   description,
   openGraph: {
     title: "Ask Ryan",
@@ -34,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F3EEE3",
+  themeColor: "#100909",
   width: "device-width",
   initialScale: 1,
 };
@@ -47,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      className={`${ui.variable} ${serif.variable}`}
     >
       <body>{children}</body>
     </html>

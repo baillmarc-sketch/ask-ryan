@@ -1,4 +1,10 @@
-import { QUIPS, QUIPS_BY_CATEGORY, type Category, type Quip } from "./quips";
+import {
+  AGAIN_TIER_SIZE,
+  QUIPS,
+  QUIPS_BY_CATEGORY,
+  type Category,
+  type Quip,
+} from "./quips";
 
 // Loose topic routing. Order matters: first match wins.
 // Not AI. Just enough keyword matching that "where are my keys" tends to get
@@ -67,22 +73,42 @@ function sample<T>(items: T[]): T {
 
 /**
  * Pick Ryan's answer.
- * - Topic matched: 70% from that topic, 30% from the general pool.
- * - No match: 80% general pool, 20% anything (so the hat and topic jokes surface).
- * `avoid` is the list of ids this visitor saw recently, so no back-to-back repeats.
- * Exception: gaming questions always get a gaming (yes) answer. No dice roll.
+ *
+ * `round` is how many times in a row this visitor has asked the same question
+ * (0 = first ask). `avoid` is the list of ids they saw recently.
+ *
+ * 1. Gaming question: always a gaming (yes) answer. No dice roll, any round.
+ * 2. Round 2+: escalation. Ryan stops answering the question and starts
+ *    answering you. Tiers step up every two rounds: mild -> annoyed -> done.
+ * 3. Round 1 ("Another opinion", first time): stay on topic if there is one.
+ * 4. Round 0: topic matched = 70% topic / 30% general. No match = 80% general,
+ *    20% anything, so the hat and topic jokes surface.
  */
-export function pickQuip(question: string, avoid: string[] = []): Quip {
+export function pickQuip(
+  question: string,
+  avoid: string[] = [],
+  round = 0,
+): Quip {
   const matched = routeCategory(question);
   const roll = Math.random();
+  const core = QUIPS.filter(
+    (q) => q.category !== "gaming" && q.category !== "again",
+  );
 
   let pool: Quip[];
   if (matched === "gaming") {
     pool = QUIPS_BY_CATEGORY.gaming;
-  } else if (matched && roll < 0.7) {
+  } else if (round >= 2) {
+    const tiers = Math.floor(QUIPS_BY_CATEGORY.again.length / AGAIN_TIER_SIZE);
+    const tier = Math.min(tiers - 1, Math.floor((round - 2) / 2));
+    pool = QUIPS_BY_CATEGORY.again.slice(
+      tier * AGAIN_TIER_SIZE,
+      (tier + 1) * AGAIN_TIER_SIZE,
+    );
+  } else if (matched && (round === 1 || roll < 0.7)) {
     pool = QUIPS_BY_CATEGORY[matched];
   } else if (!matched && roll >= 0.8) {
-    pool = QUIPS.filter((q) => q.category !== "gaming");
+    pool = core;
   } else {
     pool = GENERAL.flatMap((c) => QUIPS_BY_CATEGORY[c]);
   }
