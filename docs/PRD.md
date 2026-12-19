@@ -1,0 +1,221 @@
+# Ask Ryan — PRD + Build Scheme
+
+Status: v1 built. This doc is the handoff. Read top to bottom once, then work from section 9.
+
+## 1. One-liner
+
+A parody advice site. You ask a question, Ryan answers. Ryan is a husband. His answers are 250 canned husband-isms served magic 8 ball style. Every question gets logged.
+
+Reference: trustyourwife.com (advice site for husbands, answer is always "ask your wife"). Ask Ryan is the flip: the husband answers, confidently, and only sometimes to the question asked.
+
+## 2. Goals / non-goals
+
+**Goals**
+- Funny in one tap. Zero learning curve.
+- Feels like Ryan specifically (cap, beard, bald, bread), not a generic husband.
+- Every question logged to a database so we can read them later.
+- Short shareable URL on Vercel.
+- Cheap to run. Free tier everything.
+
+**Non-goals (v1)**
+- No AI-generated answers. Canned only. Randomness is the joke.
+- No accounts, no comments, no user content shown publicly.
+- No admin UI. Read the log in the Supabase table editor.
+
+## 3. Who it's for
+
+- People who know Ryan (the main audience, sent the link in a group chat).
+- Strangers who land on it and get the bit in five seconds.
+
+## 4. Experience
+
+Single page. Newspaper advice column look ("Late Edition"), a nod to the newsie cap.
+
+Top to bottom:
+1. Masthead: "Ask Ryan" + tagline "The answer you were going to get anyway."
+2. Illustrated Ryan (SVG): bald, beard, newsie cap, tinted shades, pink striped shirt, green tile background.
+3. Headline "Have you asked Ryan?" + short intro.
+4. Question box. 500 char cap, live counter, "Ryan is available" status. Enter submits, Shift+Enter is a newline.
+5. Button "Ask Ryan". Ryan's head wobbles for ~0.9s (the 8 ball shake), then the answer card reveals.
+6. Answer card: the question echoed back, the quip in big type, three actions: Copy answer / Ask again / New question.
+7. "Try a question" chips. Tapping one fills the box and asks.
+8. Footer: disclaimer + plain notice that questions are saved.
+
+Mirrors the reference site's structure (question box, counter, answer panel with copy + ask another, example chips, cheeky disclaimer). Look, copy and illustration are original.
+
+### States
+| State | What shows |
+|---|---|
+| Idle | Form, chips |
+| Empty submit | Inline error, focus back to box |
+| Thinking | Head wobble, "Ryan is thinking. Allegedly." |
+| Answered | Answer card, scrolls into view |
+| API down / offline | Still answers (picked in the browser). Not logged. |
+| Throttled (429) | "Easy. Ryan needs a minute." |
+
+## 5. The quips
+
+- 250 total, in `lib/quips.ts`. Check with `npm run check:quips` (count, dupes, length).
+- Max length 90 chars. Longest today is 72.
+- Voice: dry, short sentences, self-aware, affectionate. Never mean, never at the asker's expense. No "ball and chain" stuff.
+
+| Category | Count | Flavor |
+|---|---|---|
+| yes | 25 | Agrees fast, wants credit |
+| no | 25 | Declines with love |
+| maybe | 30 | Wasn't listening / won't commit |
+| stall | 25 | "I'll do it this weekend" |
+| food | 25 | "I don't care. Not there, though." |
+| money | 20 | Buying logic |
+| lost | 20 | "It's wherever you left it." |
+| right | 25 | Arguments, listening, directions |
+| chores | 20 | Trash, dishwasher, thermostat |
+| bread | 15 | Challah / baking |
+| hat | 10 | Cap, bald, beard, shades |
+| wild | 10 | Deflections |
+
+**Selection logic** (`lib/pick.ts`)
+- Keyword regex maps a question to a topic (first match wins).
+- Topic matched: 70% from that topic, 30% from the general pool (yes / no / maybe / wild).
+- No match: 80% general pool, 20% anything.
+- The browser sends the last 30 quip ids it saw. Server avoids those, so no quick repeats.
+
+**Quip ids** are `category-NN` (e.g. `lost-04`) and are written to the log. Append only. Never reorder or delete, or old log rows point at the wrong joke.
+
+**Assumptions to confirm with someone who knows Ryan**
+- He bakes challah (from the apron + loaves photo). If not, cut or swap the `bread` set.
+- Shades in the illustration come from the cap photo. He wears clear round glasses in the other one.
+- Real Ryan-isms beat generic ones. Swap in 20 to 30 actual catchphrases (see backlog).
+
+## 6. Architecture
+
+| Piece | Choice | Why |
+|---|---|---|
+| Framework | Next.js 16 (App Router), TypeScript | Native on Vercel |
+| Styling | One plain CSS file | One page. No Tailwind needed. |
+| Fonts | Playfair Display, Newsreader, IBM Plex Mono via `next/font` | Newspaper feel, self-hosted at build |
+| API | `POST /api/ask` (Node runtime) | Picks the quip and logs in one call |
+| Database | Supabase Postgres, REST insert, no SDK | One insert. No dependency. |
+| Hosting | Vercel, team `Stint` | Asked for |
+
+Runtime deps: `next`, `react`, `react-dom`. That's it.
+
+```
+app/
+  layout.tsx          fonts, metadata
+  page.tsx            masthead, footer
+  globals.css         all styles
+  icon.svg            favicon
+  api/ask/route.ts    validate -> pick -> respond -> log (after response)
+components/
+  AskRyan.tsx         client: form, states, answer card, chips
+  RyanIllustration.tsx  the SVG
+lib/
+  quips.ts            the 250
+  pick.ts             routing + random selection
+  log.ts              Supabase REST insert
+supabase/migrations/
+  0001_ask_ryan_questions.sql
+scripts/check-quips.mjs
+```
+
+### API contract
+
+`POST /api/ask`
+
+Request
+```json
+{ "question": "Where are my keys?", "source": "typed", "sessionId": "uuid", "avoid": ["lost-04"] }
+```
+- `question` required, 1 to 500 chars after trim.
+- `source` is `typed` or `example`.
+- `sessionId` anonymous random id from localStorage. Optional.
+- `avoid` recent quip ids. Optional.
+
+Response `200`
+```json
+{ "id": "lost-04", "text": "Top drawer. No. The other top drawer." }
+```
+Errors: `400` (empty / too long / bad JSON), `429` (throttled). Body is `{ "error": "..." }`.
+
+Logging runs in `after()` so a slow database never delays the answer. If the env vars are missing, logging is skipped and the site still works.
+
+## 7. Data scheme
+
+Table `public.ask_ryan_questions` (migration in `supabase/migrations/`).
+
+| Column | Type | Notes |
+|---|---|---|
+| id | bigint identity PK | |
+| created_at | timestamptz | default now() |
+| question | text | 1 to 500 chars |
+| quip_id | text | e.g. `lost-04` |
+| quip_text | text | Snapshot of what was served |
+| quip_category | text | Category of the served quip |
+| matched_category | text null | What the keyword router matched, if anything |
+| source | text | `typed` or `example` |
+| session_id | text null | Anonymous browser id |
+| country | text null | 2 letter code from Vercel's geo header |
+| referrer | text null | |
+| user_agent | text null | |
+
+- Index on `created_at desc`.
+- RLS on. One policy: `anon` may **insert**. No select / update / delete policy, so the site key can't read the log.
+- Views: `ask_ryan_daily` (questions + visitors per day), `ask_ryan_top_quips` (most served).
+- **Not stored:** IP address, names, emails, cookies.
+
+Env vars (Vercel project, server only):
+```
+SUPABASE_URL=
+SUPABASE_PUBLISHABLE_KEY=
+```
+
+Useful queries
+```sql
+-- latest questions
+select created_at, question, quip_text from ask_ryan_questions order by created_at desc limit 100;
+-- what people ask about
+select coalesce(matched_category, 'none') as topic, count(*) from ask_ryan_questions group by 1 order by 2 desc;
+```
+
+## 8. Risk + guardrails
+
+| Risk | Handling |
+|---|---|
+| Log spam / bots | 500 char cap, per-instance throttle (20 / min per session). Weak across instances. Add a Vercel Firewall rate limit rule on `/api/ask` if it gets hit. |
+| People typing private stuff | Footer says questions are saved. No IPs stored. |
+| Ryan's likeness | Illustration only. The repo is public, so the source photos are deliberately not committed. Get Ryan's OK before using a photo or his full name anywhere public. |
+| Free tier limits | Supabase free pauses after ~1 week idle. Site keeps working, logging silently stops. Check the project if the log goes quiet. |
+| Quip edits breaking history | Append only. `quip_text` is snapshotted per row as a backstop. |
+
+## 9. Status + what's next
+
+**Done**
+- [x] Site, all states, mobile + desktop
+- [x] 250 quips + topic routing + no-repeat
+- [x] `/api/ask` with validation, throttle, logging hook
+- [x] DB migration written
+- [x] Local build + browser check
+
+**Open (see the chat handoff for current state)**
+- [ ] Database live + env vars set on Vercel (blocked on a DB decision: Supabase org is at its 2 free project limit)
+- [ ] Production deploy on the short URL
+- [ ] Merge the working branch to `main` so Vercel auto-deploys
+
+**Backlog, in order**
+1. Real Ryan-isms. Collect 20 to 30 actual catchphrases, append to `lib/quips.ts`.
+2. OG share image (`app/opengraph-image.tsx`): illustration + "Have you asked Ryan?" so the link looks good in a group chat.
+3. Share button using the Web Share API on mobile (copy stays as fallback).
+4. `/log` page behind a password for reading questions without opening Supabase.
+5. Vercel Firewall rate limit on `/api/ask`.
+6. Custom domain (askryan.something). `ask-ryan.vercel.app` until then.
+7. Stretch: "Ryan's greatest hits" page from `ask_ryan_top_quips`.
+
+## 10. Acceptance (v1)
+
+- Ask a question, get an answer in about a second, on phone and desktop.
+- 250 unique quips. `npm run check:quips` passes.
+- Each ask creates one row with question, quip, timestamp.
+- Site still answers with the database down.
+- The public key can insert but can't read the log.
+- No console errors. No horizontal scroll at 390px.
