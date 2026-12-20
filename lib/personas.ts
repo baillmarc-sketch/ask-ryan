@@ -20,6 +20,8 @@ export type Persona = {
   thinkingKicker: string;
   /** Said before every single answer. House rule for each persona. */
   opener: string;
+  /** Catch phrase tacked on after every answer. Optional. */
+  closer?: string;
   examplesSub: string;
   examples: { icon: string; text: string }[];
   /** Rotate through the empty box. Hit Ask and the one showing gets asked. */
@@ -105,10 +107,11 @@ export const PERSONAS: Record<PersonaKey, Persona> = {
     statusIdle: "Stories available",
     statusThinking: "Randi is already talking",
     buttonBusy: "Here she goes\u2026",
-    fine: "Free advice. Zero answers. One story.*",
+    fine: "Free advice. Zero answers. One story. That\u2019s about it.*",
     adviceHead: "Your story, already in progress",
     thinkingKicker: "Randi, mid-sentence",
     opener: "Oh my gosh, okay, so",
+    closer: "That\u2019s about it.",
     examplesSub: "It won\u2019t matter what you ask.",
     examples: [
       { icon: "\u{1F6CD}\uFE0F", text: "Should I buy it?" },

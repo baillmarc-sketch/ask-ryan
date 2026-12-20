@@ -229,7 +229,7 @@ data.error || P.busyError,
   async function copy() {
     if (!answer) return;
     const line = answer.sub ? `${answer.title} ${answer.sub}` : answer.title;
-    const text = `Q: ${asked}\n${P.name}: "${P.opener}"\n${P.name}: "${line}"\n\nhaveyouaskedryan.com${P.path === "/" ? "" : P.path}`;
+    const text = `Q: ${asked}\n${P.name}: "${P.opener}"\n${P.name}: "${line}${P.closer ? " " + P.closer : ""}"\n\nhaveyouaskedryan.com${P.path === "/" ? "" : P.path}`;
     setCopyError("");
     if (canShare) {
       try {
@@ -352,6 +352,7 @@ P.copyError,
                     </p>
                     <p className="advice-title">{withBruh(answer.title)}</p>
                     {answer.sub && <p className="advice-sub">{withBruh(answer.sub)}</p>}
+                    {P.closer && <p className="advice-closer">{P.closer}</p>}
                   </div>
                 )
               )}

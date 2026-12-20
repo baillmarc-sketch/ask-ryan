@@ -432,6 +432,15 @@ h1 em {
   color: #d9c4bb;
 }
 
+.advice-closer {
+  margin: 16px 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--fire);
+}
+
 .advice-actions {
   display: flex;
   flex-wrap: wrap;
