@@ -31,3 +31,7 @@ select created_at, question, quip_text from ask_ryan_questions order by created_
 ## Editing quips
 
 `lib/quips.ts`. Append only. Ids are `category-NN` and are stored in the log.
+
+## Randi mode
+
+`/randi` is the same site in cow print and red. Randi never answers: she is always mid-story about choir or Chick-fil-A. Stories are in `lib/randi.ts`, copy for both personas in `lib/personas.ts`.

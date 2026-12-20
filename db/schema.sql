@@ -32,6 +32,9 @@ alter table ask_ryan_questions add column if not exists screen text;
 alter table ask_ryan_questions add column if not exists timezone text;
 alter table ask_ryan_questions add column if not exists language text;
 
+-- Which side of the site was asked: ryan (default) or randi (the /randi page).
+alter table ask_ryan_questions add column if not exists persona text not null default 'ryan';
+
 create index if not exists ask_ryan_questions_created_at_idx
   on ask_ryan_questions (created_at desc);
 

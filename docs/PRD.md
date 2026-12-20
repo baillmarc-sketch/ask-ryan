@@ -86,6 +86,8 @@ Asking the same question again escalates, like the reference. Ryan stops answeri
 
 **UI review pass (applied):** on phones the text box is two lines tall so the Ask button stays above the fold. Hover styles only apply on devices with a real pointer. A mini Ryan sits in the answer header so the thinking wobble is visible after the page scrolls. The counter sits under the box and becomes a "No question? Just hit Ask." hint when the box is empty. The echoed question is clamped to three lines. The first answer action is emphasized and reads "Share advice" on phones, where it opens the native share sheet (falls back to clipboard copy). Horns are ember orange so they read at small sizes. `--ash-dim` was lightened to pass contrast for the fine print and the footer notice.
 
+**Randi mode (`/randi`):** a second persona on the same site. "Have you asked Randi?" in cow print and Chick-fil-A red. She never answers the question: every reply starts in the middle of a story about choir or Chick-fil-A. From the third ask of the same question she half-notices ("Wait, did you ask me something?") and carries on. No gaming rule, no swearing, affectionate. The mascot is a cow in a choir robe, deliberately not a portrait of anyone. Pieces: copy in `lib/personas.ts` (both personas), stories and picker in `lib/randi.ts` (ids `randi-NN`, append only), look in the `.theme-randi` block of `app/globals.css`, page in `app/randi/page.tsx`, shared shell in `components/SiteShell.tsx`, share image from `scripts/make-randi-share.js`. The client sends `persona: "randi"` to `/api/ask` and rows are logged with `persona = 'randi'`. Each footer links to the other persona. Not affiliated with Chick-fil-A, and the footer says so.
+
 **House rule:** every request comes with "Computa, what should I do?". Ryan says it before every answer, it stays on the answer card, and it is in the copied text. One constant: `COMPUTA` in `components/AskRyan.tsx`.
 
 - 302 core + 21 gaming + 24 escalation (347 total), in `lib/quips.ts`. Each is `"Headline|Kicker"`. The kicker is optional. Check with `npm run check:quips` (count, dupes, length).
@@ -206,6 +208,7 @@ Table `ask_ryan_questions`. Defined in `db/schema.sql`. The app runs that file o
 | screen | text null | `393x852@3` (width x height @ pixel ratio), sent by the browser. Hints at the phone model, which iPhones do not report |
 | timezone | text null | e.g. `America/New_York`, sent by the browser |
 | language | text null | First entry of `Accept-Language` |
+| persona | text | `ryan` (default) or `randi` |
 
 - Index on `created_at desc`.
 - The connection string is server only. The browser never touches the database, it only calls `/api/ask`.

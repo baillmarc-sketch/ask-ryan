@@ -553,6 +553,11 @@ h1 em {
   color: var(--bone);
 }
 
+.footer-link {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
 /* ---------- small screens ---------- */
 
 @media (max-width: 600px) {
@@ -657,5 +662,195 @@ h1 em {
 
   .top-tag {
     font-size: 11px;
+  }
+}
+
+/* ---------- Randi mode (/randi) ----------
+   Cow print and Chick-fil-A red. Same layout, opposite mood: light, loud,
+   wholesome. The print is the page background, so every block of text sits on
+   its own white panel with a heavy black outline to stay readable. */
+
+:root:has(.theme-randi) {
+  color-scheme: light;
+  background: #fff;
+}
+
+:root:has(.theme-randi) body {
+  color: #141414;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22360%22 height=%22360%22 viewBox=%220 0 360 360%22%3E%3Crect width=%22360%22 height=%22360%22 fill=%22%23fff%22/%3E%3Cg fill=%22%23141414%22%3E%3Cpath d=%22M38 42c22-18 58-12 70 10 10 20-4 34-2 52 2 20-22 30-44 22-24-8-40-26-42-46-2-16 6-28 18-38Z%22/%3E%3Cpath d=%22M196 24c26-10 54 2 58 22 4 18-16 22-30 34-16 14-40 10-48-8-8-18 2-40 20-48Z%22/%3E%3Cpath d=%22M286 118c20-6 44 6 48 28 4 24-10 46-32 50-20 4-30-12-42-24-12-14-6-34 6-44 6-6 12-8 20-10Z%22/%3E%3Cpath d=%22M132 150c18-8 42-2 50 16 8 20-6 34-4 50 2 18-18 28-36 20-20-8-22-28-30-44-8-18 4-34 20-42Z%22/%3E%3Cpath d=%22M30 214c16-8 36 0 40 16 4 18-8 30-6 44 2 14-14 22-28 14-16-10-22-28-22-44 0-14 6-24 16-30Z%22/%3E%3Cpath d=%22M222 262c22-12 52-4 60 18 6 18-10 28-22 38-16 12-42 8-52-10-10-16-2-36 14-46Z%22/%3E%3Cpath d=%22M110 296c12-6 28 0 30 12 2 12-10 20-22 20s-20-8-18-18c0-6 4-10 10-14Z%22/%3E%3Cpath d=%22M316 20c10-4 22 2 24 12s-8 18-18 18-18-6-16-16c0-6 4-10 10-14Z%22/%3E%3C/g%3E%3C/svg%3E") top center / 300px 300px;
+}
+
+.theme-randi {
+  --bg: #ffffff;
+  --card: #ffffff;
+  --card-line: #141414;
+  --field: #ffffff;
+  --field-line: #141414;
+  --bone: #141414;
+  --ash: #3d3d3d;
+  --ash-dim: #5a5a5a;
+  --fire: #e51636;
+  --fire-deep: #b8102a;
+  --ember: #c8102e;
+  --box: #fff1f3;
+  --box-line: #e51636;
+  padding-top: calc(14px + env(safe-area-inset-top));
+}
+
+.theme-randi .top,
+.theme-randi .hero,
+.theme-randi .card,
+.theme-randi .examples,
+.theme-randi .footer {
+  background: #fff;
+  border: 3px solid #141414;
+  border-radius: 24px;
+  box-shadow: 6px 6px 0 var(--fire);
+}
+
+.theme-randi .top {
+  padding: 12px 18px;
+}
+
+.theme-randi .hero {
+  margin: 16px 0;
+  padding: 24px 22px;
+}
+
+.theme-randi .card {
+  padding: 22px;
+}
+
+.theme-randi .examples {
+  margin-top: 16px;
+  padding: 22px;
+}
+
+.theme-randi .footer {
+  margin-top: 16px;
+  padding: 16px 18px 10px;
+}
+
+.theme-randi .logo-mark {
+  color: var(--fire);
+}
+
+.theme-randi h1 em {
+  color: var(--fire);
+  background: linear-gradient(transparent 68%, #141414 68%, #141414 80%, transparent 80%);
+}
+
+.theme-randi .portrait {
+  filter: drop-shadow(5px 5px 0 #141414);
+}
+
+.theme-randi .field textarea {
+  border-width: 2px;
+}
+
+.theme-randi .btn-primary {
+  background: var(--fire);
+  color: #fff;
+  border: 3px solid #141414;
+  box-shadow: 4px 4px 0 #141414;
+}
+
+.theme-randi .btn-primary:active:not([aria-disabled="true"]) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #141414;
+}
+
+.theme-randi .status i {
+  box-shadow: none;
+}
+
+.theme-randi .advice {
+  border-top: 2px dashed #141414;
+}
+
+.theme-randi .advice-box {
+  background: var(--box);
+  border: 2px solid var(--fire);
+}
+
+.theme-randi .advice-title {
+  color: #141414;
+  font-size: clamp(25px, 6vw, 32px);
+  line-height: 1.18;
+}
+
+.theme-randi .advice-sub {
+  color: #3d3d3d;
+}
+
+.theme-randi .btn-ghost,
+.theme-randi .example {
+  border: 2px solid #141414;
+}
+
+.theme-randi .advice-actions .btn-ghost:first-child {
+  background: var(--fire);
+  border-color: #141414;
+  color: #fff;
+}
+
+.theme-randi .btn-ghost:active,
+.theme-randi .example:active:not(:disabled) {
+  background: #ffe3e8;
+  border-color: #141414;
+}
+
+.theme-randi .example-icon {
+  background: #ffe3e8;
+}
+
+@media (hover: hover) {
+  .theme-randi .btn-ghost:hover,
+  .theme-randi .example:hover:not(:disabled) {
+    background: #ffe3e8;
+    border-color: #141414;
+  }
+
+  .theme-randi .advice-actions .btn-ghost:first-child:hover {
+    background: var(--fire-deep);
+  }
+}
+
+.theme-randi .field textarea:focus-visible,
+.theme-randi .btn-primary:focus-visible,
+.theme-randi .btn-ghost:focus-visible,
+.theme-randi .example:focus-visible,
+.theme-randi .logo:focus-visible {
+  outline: 3px solid var(--fire);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  :root:has(.theme-randi) body {
+    background-size: 220px 220px;
+  }
+
+  .theme-randi .top {
+    padding: 6px 14px;
+  }
+
+  /* "asked Randi?" is wider than "asked Ryan?", so it gets its own line. */
+  .theme-randi h1 {
+    white-space: normal;
+  }
+
+  .theme-randi h1 em {
+    display: block;
+    width: fit-content;
+  }
+
+  .theme-randi .hero {
+    margin: 12px 0;
+    padding: 18px 16px;
+  }
+
+  .theme-randi .card,
+  .theme-randi .examples {
+    padding: 18px 16px;
   }
 }

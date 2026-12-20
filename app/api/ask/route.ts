@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { pickQuip, routeCategory } from "@/lib/pick";
 import { logAsk } from "@/lib/log";
+import { pickRandi } from "@/lib/randi";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -133,7 +134,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const quip = pickQuip(question, avoid, round);
+  // Randi mode ignores the question on purpose (and skips the gaming rule).
+  const persona = input.persona === "randi" ? "randi" : "ryan";
+  const quip =
+    persona === "randi"
+      ? pickRandi(avoid, round)
+      : pickQuip(question, avoid, round);
 
   // Log after the response is sent so a slow database never slows the answer.
   after(() =>
@@ -142,7 +148,8 @@ export async function POST(request: Request) {
       quip_id: quip.id,
       quip_text: quip.text,
       quip_category: quip.category,
-      matched_category: routeCategory(question),
+      matched_category: persona === "randi" ? null : routeCategory(question),
+      persona,
       source,
       ask_round: round,
       session_id: sessionId,

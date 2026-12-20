@@ -32,6 +32,7 @@ export type AskLog = {
   screen: string | null;
   timezone: string | null;
   language: string | null;
+  persona: "ryan" | "randi";
 };
 
 type Sql = ReturnType<typeof neon<false, false>>;
@@ -84,9 +85,9 @@ export async function logAsk(row: AskLog): Promise<boolean> {
       `insert into ask_ryan_questions
          (question, quip_id, quip_text, quip_category, matched_category,
           source, ask_round, session_id, country, referrer, user_agent,
-          ip, city, region, device, screen, timezone, language)
+          ip, city, region, device, screen, timezone, language, persona)
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
-               $12, $13, $14, $15, $16, $17, $18)`,
+               $12, $13, $14, $15, $16, $17, $18, $19)`,
       [
         row.question,
         row.quip_id,
@@ -106,6 +107,7 @@ export async function logAsk(row: AskLog): Promise<boolean> {
         row.screen,
         row.timezone,
         row.language,
+        row.persona,
       ],
     );
     return true;

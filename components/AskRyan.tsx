@@ -1,47 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DevilHeart } from "./DevilHeart";
+import { PersonaMark } from "./PersonaMark";
 import RyanIllustration from "./RyanIllustration";
+import RandiIllustration from "./RandiIllustration";
 import { pickQuip } from "@/lib/pick";
+import { pickRandi } from "@/lib/randi";
+import { PERSONAS, type PersonaKey } from "@/lib/personas";
 
 const MAX = 500;
 const THINK_MS = 1400;
 
-// Ryan consults the computer before every single answer. House rule.
-const COMPUTA = "Computa, what should I do?";
-
-const EXAMPLES = [
-  { icon: "📺", text: "Should I buy the bigger TV?" },
-  { icon: "🎮", text: "Should I buy a PS5?" },
-  { icon: "🗑️", text: "Did you take out the trash?" },
-  { icon: "🍕", text: "What should we eat?" },
-];
-
-// Starter questions that rotate through the empty box. Hit Ask and the one
-// showing gets asked. Add or cut freely, order is the rotation order.
-const SUGGESTIONS = [
-  "Should I buy it?",
-  "Do I need a bigger TV?",
-  "Should I tell her what the grill cost?",
-  "Is it too late for a second dinner?",
-  "Should I buy an Xbox?",
-  "Can the trash wait until tomorrow?",
-  "Do I really need to ask for directions?",
-  "Is one more beer a good idea?",
-  "Should I start the deck this weekend?",
-  "Was I right, though?",
-  "Should we just order pizza?",
-  "Can I fix it myself?",
-  "Do I need another hat?",
-  "Should I text the group chat about Vegas?",
-  "Where are my keys this time?",
-  "Should I shave the beard?",
-  "Should I buy GTA 6?",
-  "Is a fourth cooler too many coolers?",
-  "Should I mow, or does it look fine?",
-  "Do I need a truck?",
-];
 const ROTATE_MS = 5000;
 
 type Phase = "idle" | "thinking" | "answered";
@@ -63,13 +32,12 @@ function getSessionId(): string | null {
 // Ryan remembers. Per-browser memory of how many times each question has been
 // asked and which quips were served, so escalation survives a refresh and
 // picks up when the same question comes back days later.
-const MEMORY_KEY = "ask-ryan-memory";
 const MEMORY_MAX = 200;
 type Memory = { asks: Record<string, number>; seen: string[] };
 
-function loadMemory(): Memory {
+function loadMemory(key: string): Memory {
   try {
-    const raw = JSON.parse(localStorage.getItem(MEMORY_KEY) || "{}");
+    const raw = JSON.parse(localStorage.getItem(key) || "{}");
     const asks: Record<string, number> = {};
     if (raw.asks && typeof raw.asks === "object") {
       for (const [k, v] of Object.entries(raw.asks)) {
@@ -85,14 +53,14 @@ function loadMemory(): Memory {
   }
 }
 
-function saveMemory(m: Memory) {
+function saveMemory(key: string, m: Memory) {
   try {
     // Oldest questions fall off first (insertion order).
     const keys = Object.keys(m.asks);
     for (const k of keys.slice(0, Math.max(0, keys.length - MEMORY_MAX))) {
       delete m.asks[k];
     }
-    localStorage.setItem(MEMORY_KEY, JSON.stringify(m));
+    localStorage.setItem(key, JSON.stringify(m));
   } catch {
     // Private mode or storage full: Ryan forgets, nothing breaks.
   }
@@ -119,7 +87,14 @@ function deviceHints() {
 
 const normalize = (q: string) => q.trim().toLowerCase().replace(/\s+/g, " ");
 
-export default function AskRyan() {
+export default function AskRyan({
+  persona = "ryan",
+}: {
+  persona?: PersonaKey;
+}) {
+  const P = PERSONAS[persona];
+  const SUGGESTIONS = P.suggestions;
+  const Illustration = persona === "randi" ? RandiIllustration : RyanIllustration;
   const [question, setQuestion] = useState("");
   const [asked, setAsked] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -144,10 +119,10 @@ export default function AskRyan() {
   }, []);
 
   useEffect(() => {
-    const m = loadMemory();
+    const m = loadMemory(P.memoryKey);
     asks.current = m.asks;
     seen.current = m.seen;
-  }, []);
+  }, [P.memoryKey]);
 
   useEffect(() => {
     if (phase !== "idle") {
@@ -164,7 +139,7 @@ export default function AskRyan() {
       ROTATE_MS,
     );
     return () => clearInterval(t);
-  }, [rotating]);
+  }, [rotating, SUGGESTIONS.length]);
 
   // Empty box: ask whatever starter question is showing.
   function submit() {
@@ -177,7 +152,7 @@ export default function AskRyan() {
   async function ask(text: string, source: "typed" | "example") {
     const q = text.trim();
     if (!q) {
-      setError("Ask an actual question. Ryan can't read minds. Ask anyone.");
+      setError(P.emptyError);
       inputRef.current?.focus();
       return;
     }
@@ -205,6 +180,7 @@ export default function AskRyan() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question: q,
+          persona,
           source,
           round,
           sessionId: getSessionId(),
@@ -216,8 +192,7 @@ export default function AskRyan() {
         const data = await res.json().catch(() => ({}));
         await wait;
         setError(
-          data.error ||
-            "Easy, tiger. Ryan does one bad idea at a time. Give him a minute.",
+data.error || P.busyError,
         );
         setPhase(answer ? "answered" : "idle");
         return;
@@ -226,7 +201,10 @@ export default function AskRyan() {
       quip = await res.json();
     } catch {
       // Offline or the API is down: Ryan still answers, the ask just isn't logged.
-      quip = pickQuip(q, seen.current, round);
+      quip =
+        persona === "randi"
+          ? pickRandi(seen.current, round)
+          : pickQuip(q, seen.current, round);
     }
 
     await wait;
@@ -234,7 +212,7 @@ export default function AskRyan() {
     delete asks.current[key];
     asks.current[key] = round + 1;
     seen.current = [quip.id, ...seen.current].slice(0, 30);
-    saveMemory({ asks: asks.current, seen: seen.current });
+    saveMemory(P.memoryKey, { asks: asks.current, seen: seen.current });
     setAnswer({ id: quip.id, title: quip.title, sub: quip.sub });
     setPhase("answered");
   }
@@ -251,7 +229,7 @@ export default function AskRyan() {
   async function copy() {
     if (!answer) return;
     const line = answer.sub ? `${answer.title} ${answer.sub}` : answer.title;
-    const text = `Q: ${asked}\nRyan: "${COMPUTA}"\nRyan: "${line}"\n\nhaveyouaskedryan.com`;
+    const text = `Q: ${asked}\n${P.name}: "${P.opener}"\n${P.name}: "${line}"\n\nhaveyouaskedryan.com${P.path === "/" ? "" : P.path}`;
     setCopyError("");
     if (canShare) {
       try {
@@ -268,7 +246,7 @@ export default function AskRyan() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopyError(
-        "Couldn't copy. Ryan blames the browser. The browser blames Ryan.",
+P.copyError,
       );
     }
   }
@@ -279,20 +257,18 @@ export default function AskRyan() {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">Bad advice, from a husband</p>
+          <p className="eyebrow">{P.eyebrow}</p>
           <h1>
             Have you{" "}
             <br />
-            asked <em>Ryan?</em>
+            asked <em>{P.name}?</em>
           </h1>
           <p className="lede">
-            Life is complicated. Bad decisions aren&rsquo;t. Ask Ryan anything.
-            He&rsquo;ll consult his computer, then tell you to do whatever you
-            were going to do anyway.
+            {P.lede}
           </p>
         </div>
         <figure className="portrait">
-          <RyanIllustration thinking={thinking} />
+          <Illustration thinking={thinking} />
         </figure>
       </section>
 
@@ -307,7 +283,7 @@ export default function AskRyan() {
             <label htmlFor="question">What&rsquo;s on your mind?</label>
             <span className="status">
               <i aria-hidden="true" />
-              {thinking ? "Ryan is “listening”" : "Bad ideas available"}
+              {thinking ? P.statusThinking : P.statusIdle}
             </span>
           </div>
 
@@ -340,8 +316,8 @@ export default function AskRyan() {
           </div>
 
           <button type="submit" className="btn-primary" aria-disabled={thinking}>
-            {thinking ? "Asking…" : "Ask Ryan"}
-            <DevilHeart />
+            {thinking ? P.buttonBusy : `Ask ${P.name}`}
+            <PersonaMark persona={persona} />
           </button>
 
           {error && (
@@ -349,7 +325,7 @@ export default function AskRyan() {
               {error}
             </p>
           )}
-          <p className="fine">Free advice. A suspiciously low success rate.*</p>
+          <p className="fine">{P.fine}</p>
         </form>
 
         <div className="answer-slot" ref={answerRef} aria-live="polite">
@@ -357,22 +333,22 @@ export default function AskRyan() {
             <div className="advice">
               <div className="advice-head">
                 <span className="badge" aria-hidden="true">
-                  <RyanIllustration thinking={thinking} />
+                  <Illustration thinking={thinking} />
                 </span>
-                <span>Your unofficial advice</span>
+                <span>{P.adviceHead}</span>
               </div>
               <p className="advice-q">{asked}</p>
 
               {thinking ? (
                 <div className="advice-box advice-box--thinking">
-                  <p className="advice-kicker">Ryan, to his computer</p>
-                  <p className="advice-title">&ldquo;{COMPUTA}&rdquo;</p>
+                  <p className="advice-kicker">{P.thinkingKicker}</p>
+                  <p className="advice-title">&ldquo;{P.opener}&rdquo;</p>
                 </div>
               ) : (
                 answer && (
                   <div className="advice-box" key={answer.id}>
                     <p className="advice-kicker">
-                      Ryan: &ldquo;{COMPUTA}&rdquo;
+                      {P.name}: &ldquo;{P.opener}&rdquo;
                     </p>
                     <p className="advice-title">{withBruh(answer.title)}</p>
                     {answer.sub && <p className="advice-sub">{withBruh(answer.sub)}</p>}
@@ -383,14 +359,14 @@ export default function AskRyan() {
               {!thinking && answer && (
                 <div className="advice-actions">
                   <button type="button" className="btn-ghost" onClick={copy}>
-                    {copied ? "Copied" : canShare ? "Share advice" : "Copy advice"}
+                    {copied ? "Copied" : canShare ? P.shareLabel : P.copyLabel}
                   </button>
                   <button
                     type="button"
                     className="btn-ghost"
                     onClick={() => ask(asked, "typed")}
                   >
-                    Another opinion
+                    {P.anotherLabel}
                   </button>
                   <button type="button" className="btn-ghost" onClick={reset}>
                     Ask another question
@@ -409,9 +385,9 @@ export default function AskRyan() {
 
       <section className="examples" aria-labelledby="examples-title">
         <h2 id="examples-title">Try a question</h2>
-        <p>Ryan&rsquo;s heard worse. Mostly from Ryan.</p>
+        <p>{P.examplesSub}</p>
         <ul>
-          {EXAMPLES.map((ex) => (
+          {P.examples.map((ex) => (
             <li key={ex.text}>
               <button
                 type="button"
