@@ -101,7 +101,7 @@ export const PERSONAS: Record<PersonaKey, Persona> = {
     key: "randi",
     name: "Randi",
     path: "/randi",
-    tagline: "She\u2019ll get to it.",
+    tagline: "She\u2019ll get to the bottom of it.",
     eyebrow: "A story, from Randi",
     lede: "Life is complicated. Randi\u2019s stories are longer. Ask her anything. She\u2019s already telling one about singing, the biscuit lady, or somebody at work.",
     statusIdle: "Stories available",

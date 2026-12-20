@@ -5,7 +5,7 @@ import SiteShell from "@/components/SiteShell";
 // Copy lives in lib/personas.ts, stories in lib/randi.ts, look in globals.css.
 
 const title = "Have you asked Randi?";
-const blurb = "She\u2019ll get to it. Right after this story.";
+const blurb = "She\u2019ll get to the bottom of it. Right after this story.";
 
 export const metadata: Metadata = {
   title: { absolute: title },

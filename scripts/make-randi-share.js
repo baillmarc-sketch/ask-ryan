@@ -38,7 +38,7 @@ const out = path.join(__dirname, "..", "app", "randi");
     <div class="copy">
       <div class="brand">A story, from Randi</div>
       <h1>Have you<br>asked <em>Randi?</em></h1>
-      <p>She&rsquo;ll get to it.</p>
+      <p>She&rsquo;ll get to the bottom of it.</p>
     </div>
     <div class="cow">${cow}</div>
   </div></body></html>`);
