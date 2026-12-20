@@ -103,7 +103,7 @@ export const PERSONAS: Record<PersonaKey, Persona> = {
     path: "/randi",
     tagline: "She\u2019ll get to it.",
     eyebrow: "A story, from Randi",
-    lede: "Life is complicated. Randi\u2019s stories are longer. Ask her anything. She\u2019s already in the middle of one about choir or Chick\u2011fil\u2011A.",
+    lede: "Life is complicated. Randi\u2019s stories are longer. Ask her anything. She\u2019s already telling one about singing, the biscuit lady, or somebody at work.",
     statusIdle: "Stories available",
     statusThinking: "Randi is already talking",
     buttonBusy: "Here she goes\u2026",
@@ -115,8 +115,8 @@ export const PERSONAS: Record<PersonaKey, Persona> = {
     examplesSub: "It won\u2019t matter what you ask.",
     examples: [
       { icon: "\u{1F6CD}\uFE0F", text: "Should I buy it?" },
-      { icon: "\u{1F3B6}", text: "What time is rehearsal?" },
-      { icon: "\u{1F357}", text: "Where should we eat?" },
+      { icon: "\u{1F3B6}", text: "How was choir?" },
+      { icon: "\u{1F357}", text: "How was work today?" },
       { icon: "\u{1F64B}", text: "Can I ask you something quick?" },
     ],
     suggestions: [

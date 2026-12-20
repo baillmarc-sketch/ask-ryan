@@ -34,4 +34,4 @@ select created_at, question, quip_text from ask_ryan_questions order by created_
 
 ## Randi mode
 
-`/randi` is the same site in cow print and red. Randi never answers: she is always mid-story about choir or Chick-fil-A. Stories are in `lib/randi.ts`, copy for both personas in `lib/personas.ts`.
+`/randi` is the same site in cow print and red. Randi never answers: she is always mid-story about singing, the biscuit lady, or somebody at work. Stories are in `lib/randi.ts`, copy for both personas in `lib/personas.ts`.

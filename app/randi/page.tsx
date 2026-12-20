@@ -10,7 +10,7 @@ const blurb = "She\u2019ll get to it. Right after this story.";
 export const metadata: Metadata = {
   title: { absolute: title },
   description:
-    "Ask Randi anything. She\u2019s already in the middle of a story about choir or Chick-fil-A.",
+    "Ask Randi anything. She\u2019s already in the middle of a story about singing, the biscuit lady, or somebody at work.",
   alternates: { canonical: "/randi" },
   openGraph: {
     title,
