@@ -18,6 +18,26 @@ const EXAMPLES = [
   { icon: "🍕", text: "What should we eat?" },
 ];
 
+// Starter questions that rotate through the empty box. Hit Ask and the one
+// showing gets asked. Add or cut freely, order is the rotation order.
+const SUGGESTIONS = [
+  "Should I buy it?",
+  "Do I need a bigger TV?",
+  "Should I tell her what the grill cost?",
+  "Is it too late for a second dinner?",
+  "Should I buy a PS5?",
+  "Can the trash wait until tomorrow?",
+  "Do I really need to ask for directions?",
+  "Is one more beer a good idea?",
+  "Should I start the project this weekend?",
+  "Was I right, though?",
+  "Should we just order pizza?",
+  "Can I fix it myself?",
+  "Do I need another hat?",
+  "Should I text the group chat about Vegas?",
+];
+const ROTATE_MS = 5000;
+
 type Phase = "idle" | "thinking" | "answered";
 type Answer = { id: string; title: string; sub: string };
 
@@ -43,6 +63,7 @@ export default function AskRyan() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [hint, setHint] = useState(0);
   const seen = useRef<string[]>([]);
   // How many times in a row the same question has been asked. Drives escalation.
   const streak = useRef({ question: "", round: 0 });
@@ -54,6 +75,25 @@ export default function AskRyan() {
       answerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [phase, answer]);
+
+  // Rotate the starter question while the box is empty and Ryan is free.
+  const rotating = question === "" && phase !== "thinking";
+  useEffect(() => {
+    if (!rotating) return;
+    const t = setInterval(
+      () => setHint((i) => (i + 1) % SUGGESTIONS.length),
+      ROTATE_MS,
+    );
+    return () => clearInterval(t);
+  }, [rotating]);
+
+  // Empty box: ask whatever starter question is showing.
+  function submit() {
+    if (question.trim()) return ask(question, "typed");
+    const starter = SUGGESTIONS[hint];
+    setQuestion(starter);
+    return ask(starter, "example");
+  }
 
   async function ask(text: string, source: "typed" | "example") {
     const q = text.trim();
@@ -158,7 +198,7 @@ export default function AskRyan() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            ask(question, "typed");
+            submit();
           }}
         >
           <div className="card-head">
@@ -176,14 +216,14 @@ export default function AskRyan() {
               value={question}
               maxLength={MAX}
               rows={3}
-              placeholder="Your question"
+              placeholder={SUGGESTIONS[hint]}
               enterKeyHint="send"
               aria-describedby="question-count"
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
-                  ask(question, "typed");
+                  submit();
                 }
               }}
             />

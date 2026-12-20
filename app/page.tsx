@@ -7,7 +7,7 @@ export default function Home() {
       <header className="top">
         <a href="./" className="logo">
           <DevilHeart className="logo-mark" />
-          haveyouaskedryan.com
+          Ask Ryan
         </a>
         <span className="top-tag">The advice you shouldn&rsquo;t take.</span>
       </header>

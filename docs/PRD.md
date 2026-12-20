@@ -46,7 +46,7 @@ Reference: trustyourwife.com (advice site for husbands, answer is always "ask yo
 Fonts: Inter (UI), Source Serif 4 (answers, the highlighted headline word). Colors live as CSS variables at the top of `app/globals.css`.
 
 Top to bottom:
-1. Top bar: horned-heart logo "haveyouaskedryan.com" (stacks above the tagline on phones) + "The advice you shouldn't take."
+1. Top bar: horned-heart logo "Ask Ryan" + "The advice you shouldn't take."
 2. Hero: eyebrow "Bad advice, from a husband", headline "Have you asked *Ryan?*", intro, and illustrated Ryan (SVG): bald, beard, newsie cap, tinted shades, pink stripes, red horns poking out from behind the cap, hellfire tile background.
 3. Card: "What's on your mind?", 500 char box with the counter inside it, full-width red "Ask Ryan" button. Enter submits, Shift+Enter is a newline.
 4. On ask, Ryan's head wobbles for ~1.4s while he says **"Computa, what should I do?"**, then the answer reveals.
@@ -81,6 +81,8 @@ Asking the same question again escalates, like the reference. Ryan stops answeri
 | Throttled (429) | "Easy. Ryan needs a minute." |
 
 ## 5. The quips
+
+**Starter questions:** the empty box rotates a starter question every 5 seconds (`SUGGESTIONS` and `ROTATE_MS` in `components/AskRyan.tsx`). Hitting Ask with an empty box asks the one showing, logged as `source = example`.
 
 **House rule:** every request comes with "Computa, what should I do?". Ryan says it before every answer, it stays on the answer card, and it is in the copied text. One constant: `COMPUTA` in `components/AskRyan.tsx`.
 
