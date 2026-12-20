@@ -74,7 +74,7 @@ function sample<T>(items: T[]): T {
 /**
  * Pick Ryan's answer.
  *
- * `round` is how many times in a row this visitor has asked the same question
+ * `round` is how many times this visitor has asked the same question before
  * (0 = first ask). `avoid` is the list of ids they saw recently.
  *
  * 1. Gaming question: always a gaming (yes) answer. No dice roll, any round.

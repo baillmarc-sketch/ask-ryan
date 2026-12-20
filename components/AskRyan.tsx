@@ -54,6 +54,44 @@ function getSessionId(): string | null {
   }
 }
 
+// Ryan remembers. Per-browser memory of how many times each question has been
+// asked and which quips were served, so escalation survives a refresh and
+// picks up when the same question comes back days later.
+const MEMORY_KEY = "ask-ryan-memory";
+const MEMORY_MAX = 200;
+type Memory = { asks: Record<string, number>; seen: string[] };
+
+function loadMemory(): Memory {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MEMORY_KEY) || "{}");
+    const asks: Record<string, number> = {};
+    if (raw.asks && typeof raw.asks === "object") {
+      for (const [k, v] of Object.entries(raw.asks)) {
+        if (typeof v === "number" && v > 0) asks[k] = Math.min(50, Math.floor(v));
+      }
+    }
+    const seen = Array.isArray(raw.seen)
+      ? raw.seen.filter((x: unknown) => typeof x === "string").slice(0, 30)
+      : [];
+    return { asks, seen };
+  } catch {
+    return { asks: {}, seen: [] };
+  }
+}
+
+function saveMemory(m: Memory) {
+  try {
+    // Oldest questions fall off first (insertion order).
+    const keys = Object.keys(m.asks);
+    for (const k of keys.slice(0, Math.max(0, keys.length - MEMORY_MAX))) {
+      delete m.asks[k];
+    }
+    localStorage.setItem(MEMORY_KEY, JSON.stringify(m));
+  } catch {
+    // Private mode or storage full: Ryan forgets, nothing breaks.
+  }
+}
+
 const normalize = (q: string) => q.trim().toLowerCase().replace(/\s+/g, " ");
 
 export default function AskRyan() {
@@ -65,10 +103,16 @@ export default function AskRyan() {
   const [copied, setCopied] = useState(false);
   const [hint, setHint] = useState(0);
   const seen = useRef<string[]>([]);
-  // How many times in a row the same question has been asked. Drives escalation.
-  const streak = useRef({ question: "", round: 0 });
+  // Times each question has been asked before, ever. Drives escalation.
+  const asks = useRef<Record<string, number>>({});
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const m = loadMemory();
+    asks.current = m.asks;
+    seen.current = m.seen;
+  }, []);
 
   useEffect(() => {
     if (phase !== "idle") {
@@ -105,7 +149,7 @@ export default function AskRyan() {
     if (phase === "thinking") return;
 
     const key = normalize(q);
-    const round = streak.current.question === key ? streak.current.round + 1 : 0;
+    const round = Math.min(50, asks.current[key] ?? 0);
 
     // Drop the iPhone keyboard so it does not sit on top of the answer.
     inputRef.current?.blur();
@@ -145,8 +189,11 @@ export default function AskRyan() {
     }
 
     await wait;
-    streak.current = { question: key, round };
+    // Re-insert so the most recently asked question is the last to be forgotten.
+    delete asks.current[key];
+    asks.current[key] = round + 1;
     seen.current = [quip.id, ...seen.current].slice(0, 30);
+    saveMemory({ asks: asks.current, seen: seen.current });
     setAnswer({ id: quip.id, title: quip.title, sub: quip.sub });
     setPhase("answered");
   }

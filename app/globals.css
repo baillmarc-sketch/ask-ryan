@@ -515,54 +515,55 @@ h1 em {
 /* ---------- small screens ---------- */
 
 @media (max-width: 600px) {
-  /* Phones: one centered column. Logo, Ryan, headline, lede, then the box. */
+  /* Phones: eyebrow, then headline with Ryan beside it, then a full-width lede. */
   .top {
-    justify-content: center;
-    padding: 10px 0;
+    gap: 10px;
+    padding: 12px 0;
   }
 
   .top-tag {
-    display: none;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    justify-items: center;
-    text-align: center;
-    padding: 26px 0 26px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    row-gap: 0;
+    align-items: center;
+    padding: 26px 0;
   }
 
-  .portrait {
-    order: -1;
-    width: 128px;
+  .hero-copy {
+    display: contents;
   }
 
   .eyebrow {
+    grid-row: 1;
+    grid-column: 1 / -1;
     font-size: 12px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
 
   h1 {
-    font-size: clamp(34px, 11.4vw, 54px);
+    grid-row: 2;
+    grid-column: 1;
+    font-size: clamp(32px, 10.4vw, 46px);
     white-space: nowrap;
-    margin-bottom: 16px;
+    margin: 0;
   }
 
-  h1 br {
-    display: none;
-  }
-
-  h1 em {
-    display: block;
-    width: fit-content;
-    margin: 0 auto;
+  .portrait {
+    grid-row: 2;
+    grid-column: 2;
+    width: clamp(84px, 26vw, 112px);
   }
 
   .hero .lede {
+    grid-row: 3;
+    grid-column: 1 / -1;
     font-size: 17px;
-    max-width: 20em;
-    margin: 0 auto;
+    margin-top: 18px;
     text-wrap: balance;
   }
 
@@ -585,5 +586,16 @@ h1 em {
   .advice-box,
   .advice-box--thinking .advice-title {
     animation: none;
+  }
+}
+
+/* Smallest iPhones: keep logo and tagline on one line. */
+@media (max-width: 360px) {
+  .logo {
+    font-size: 18px;
+  }
+
+  .top-tag {
+    font-size: 11px;
   }
 }

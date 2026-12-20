@@ -46,7 +46,7 @@ Reference: trustyourwife.com (advice site for husbands, answer is always "ask yo
 Fonts: Inter (UI), Source Serif 4 (answers, the highlighted headline word). Colors live as CSS variables at the top of `app/globals.css`.
 
 Top to bottom:
-1. Top bar: horned-heart logo "Ask Ryan" (on phones the top is one centered column: logo, Ryan, eyebrow, headline, lede, and the tagline is hidden) + "The advice you shouldn't take."
+1. Top bar: horned-heart logo "Ask Ryan" (on phones: eyebrow, two-line headline with Ryan beside it, full-width lede) + "The advice you shouldn't take."
 2. Hero: eyebrow "Bad advice, from a husband", headline "Have you asked *Ryan?*", intro, and illustrated Ryan (SVG): bald, beard, newsie cap, tinted shades, pink stripes, red horns poking out from behind the cap, hellfire tile background.
 3. Card: "What's on your mind?", 500 char box with the counter inside it, full-width red "Ask Ryan" button. Enter submits, Shift+Enter is a newline.
 4. On ask, Ryan's head wobbles for ~1.4s while he says **"Computa, what should I do?"**, then the answer reveals.
@@ -66,7 +66,7 @@ Asking the same question again escalates, like the reference. Ryan stops answeri
 | 5 to 6 | 4 to 5 | Tier 2, mock-official: "You've been upgraded to Premium Ryan. Same Ryan. He's had a beer." |
 | 7+ | 6+ | Tier 3, done with you: "FINAL NOTICE. Do it. Ask forgiveness later." |
 
-- The browser counts consecutive asks of the same question (case and spacing ignored) and sends `round`. A new question resets it.
+- The browser remembers how many times each question has been asked (case and spacing ignored) in localStorage key `ask-ryan-memory` and sends that as `round`. It survives refreshes and return visits, and asking other questions in between does not reset it. Last 200 questions and last 30 quip ids are kept. Per browser, not per person.
 - 24 lines in the `again` category, three tiers of 8, in order. Tier size is `AGAIN_TIER_SIZE` in `lib/quips.ts`.
 - Gaming questions never escalate. They stay a yes forever.
 
@@ -166,7 +166,7 @@ Request
 ```
 - `question` required, 1 to 500 chars after trim.
 - `source` is `typed` or `example`.
-- `round` is how many times in a row this question has been asked. 0 = first. Clamped to 0..50.
+- `round` is how many times this browser has asked this question before. 0 = first. Clamped to 0..50.
 - `sessionId` anonymous random id from localStorage. Optional.
 - `avoid` recent quip ids. Optional.
 
