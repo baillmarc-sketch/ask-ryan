@@ -4,7 +4,7 @@ Status: v1 built. This doc is the handoff. Read top to bottom once, then work fr
 
 ## 1. One-liner
 
-A parody advice site. You ask a question, Ryan answers. Ryan is a husband. His answers are 250 canned husband-isms served magic 8 ball style. Every question gets logged.
+A parody advice site. You ask a question, Ryan answers. Ryan is a husband. His answers are 302 canned husband-isms served magic 8 ball style. Every question gets logged.
 
 Reference: trustyourwife.com (advice site for husbands, answer is always "ask your wife"), plus its sibling askyourbrother.com. Ask Ryan is the evil twin: the angel site tells you to check with your wife, Ryan is the devil on your shoulder telling you to do it anyway.
 
@@ -78,7 +78,7 @@ Asking the same question again escalates, like the reference. Ryan stops answeri
 | Thinking | Head wobble, "Computa, what should I do?" flickers in the answer box |
 | Answered | Answer card, scrolls into view |
 | API down / offline | Still answers (picked in the browser). Not logged. |
-| Throttled (429) | "Easy. Ryan needs a minute." |
+| Throttled (429) | "Easy, tiger. Ryan does one bad idea at a time. Give him a minute." |
 
 ## 5. The quips
 
@@ -86,26 +86,26 @@ Asking the same question again escalates, like the reference. Ryan stops answeri
 
 **House rule:** every request comes with "Computa, what should I do?". Ryan says it before every answer, it stays on the answer card, and it is in the copied text. One constant: `COMPUTA` in `components/AskRyan.tsx`.
 
-- 250 core + 15 gaming + 24 escalation (289 total), in `lib/quips.ts`. Each is `"Headline|Kicker"`. The kicker is optional. Check with `npm run check:quips` (count, dupes, length).
-- Max length 100 chars for headline + kicker combined. Longest today is 85. Keep headlines short enough to sit on two lines on a phone.
+- 302 core + 21 gaming + 24 escalation (347 total), in `lib/quips.ts`. Each is `"Headline|Kicker"`. The kicker is optional. Check with `npm run check:quips` (count, dupes, length).
+- Max length 100 chars for headline + kicker combined. Longest today is 92. Keep headlines short enough to sit on two lines on a phone.
 - Voice: the devil on your shoulder. Enabling, bro-y, and witty in a deadpan, mock-pompous way, like a comedian's one-liners (Steve Martin is the north star: absurd self-importance, said with a straight face). Swearing is welcome, f-bombs included, in roughly one line in twelve so it lands instead of numbing. No slurs, nothing sexual, no "ball and chain" stuff. He can roast the asker, but it stays affectionate. It is "bruh", never "bro", and the site sets every "bruh" in italics automatically. Original jokes only. Never lift a real comedian's line.
 
 | Category | Count | Flavor |
 |---|---|---|
-| yes | 25 | Agrees fast, wants credit |
-| no | 25 | Declines with love |
-| maybe | 30 | Wasn't listening / won't commit |
-| stall | 25 | "I'll do it this weekend" |
-| food | 25 | "I don't care. Not there, though." |
-| money | 20 | Buying logic |
-| lost | 20 | "It's wherever you left it." |
-| right | 25 | Arguments, listening, directions |
-| chores | 20 | Trash, dishwasher, thermostat |
-| hat | 10 | Cap, bald, beard, shades |
-| wild | 10 | Deflections |
-| bro | 15 | Pure sass ("Skill issue.") |
-| gaming | 15 | Always yes. Not part of the 250. See hard rule below. |
-| again | 24 | Escalation, three tiers. Not part of the 250. |
+| yes | 28 | Agrees fast, wants credit |
+| no | 28 | Declines with love |
+| maybe | 32 | Wasn't listening / won't commit |
+| stall | 28 | "I'll do it this weekend" |
+| food | 28 | "I don't care. Not there, though." |
+| money | 26 | Buying logic |
+| lost | 25 | "It's wherever you left it." |
+| right | 29 | Arguments, listening, directions |
+| chores | 26 | Trash, dishwasher, thermostat |
+| hat | 16 | Cap, bald, beard, shades |
+| wild | 16 | Deflections |
+| bro | 20 | Pure sass ("Skill issue.") |
+| gaming | 21 | Always yes. Not part of the 302. See hard rule below. |
+| again | 24 | Escalation, three tiers. Not part of the 302. |
 
 **Selection logic** (`lib/pick.ts`)
 - Keyword regex maps a question to a topic (first match wins).
@@ -148,7 +148,7 @@ components/
   RyanIllustration.tsx  the SVG
   DevilHeart.tsx      horned heart icon
 lib/
-  quips.ts            the 250
+  quips.ts            the 302
   pick.ts             routing + random selection
   log.ts              Postgres insert, creates the table on first write
 db/
@@ -239,7 +239,7 @@ select coalesce(matched_category, 'none') as topic, count(*) from ask_ryan_quest
 
 **Done**
 - [x] Site, all states, mobile + desktop
-- [x] 250 quips + topic routing + no-repeat
+- [x] 302 quips + topic routing + no-repeat
 - [x] `/api/ask` with validation, throttle, logging hook
 - [x] DB schema + self-creating table
 - [x] Local build + browser check
@@ -262,7 +262,7 @@ select coalesce(matched_category, 'none') as topic, count(*) from ask_ryan_quest
 ## 10. Acceptance (v1)
 
 - Ask a question, get an answer in about a second, on phone and desktop.
-- 250 unique core quips. `npm run check:quips` passes.
+- 302 unique core quips. `npm run check:quips` passes.
 - Asking the same question 7 times walks through all three escalation tiers.
 - A PS5 / Xbox / GTA question is a yes on every ask, including repeats.
 - Each ask creates one row with question, quip, timestamp.

@@ -21,10 +21,10 @@ export default function Home() {
           <strong>haveyouaskedryan.com</strong> · Ask, ignore, repeat.
         </p>
         <p>
-          *For entertainment. Not professional advice. Actual wives not
-          consulted, on purpose. Questions are saved so we can laugh at them
-          later, along with your IP address, rough location and device, so
-          don&rsquo;t type anything private.
+          *For entertainment only. Ryan is not a professional anything. No
+          wives were consulted, on purpose. Questions are saved so we can laugh
+          at them later, along with your IP address, rough location and device,
+          so don&rsquo;t type anything private.
         </p>
       </footer>
     </div>

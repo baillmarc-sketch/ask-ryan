@@ -23,5 +23,5 @@ console.log("core:", core, "| total:", all.length, "| dupes:", dupes.length, "| 
 console.log("longest:", Math.max(...all.map((t) => t.length)));
 if (dupes.length) console.log(dupes);
 if (long.length) console.log(long);
-if (core !== 250) console.log("WARNING: core count is not 250");
+if (core !== 302) console.log("WARNING: core count is not 302");
 process.exit(dupes.length ? 1 : 0);

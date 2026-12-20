@@ -12,7 +12,7 @@ const serif = Source_Serif_4({
 const SITE = "https://www.haveyouaskedryan.com";
 const title = "Have you asked Ryan?";
 const description =
-  "Bad advice, from a husband. Ask Ryan anything. He'll point you toward whatever you were going to do anyway.";
+  "Bad advice, from a husband. Ask Ryan anything. He's a magic 8 ball with a beard, and he'll tell you to do whatever you were going to do anyway.";
 
 // The share image (iMessage, Slack, etc.) is app/opengraph-image.png and the
 // icons are app/favicon.ico, app/icon.svg and app/apple-icon.png. Next picks

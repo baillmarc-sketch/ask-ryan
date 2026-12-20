@@ -1,6 +1,6 @@
 # Ask Ryan
 
-Parody advice site. Ask a question, Ryan answers. 250 canned husband-isms, magic 8 ball style. Every question is logged.
+Parody advice site. Ask a question, Ryan answers. 302 canned husband-isms, magic 8 ball style. Every question is logged.
 
 Full spec and handoff: [docs/PRD.md](docs/PRD.md)
 

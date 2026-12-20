@@ -94,13 +94,13 @@ export async function POST(request: Request) {
     typeof input.question === "string" ? input.question.trim() : "";
   if (!question) {
     return NextResponse.json(
-      { error: "Ask an actual question." },
+      { error: "Ask an actual question. Ryan can't read minds. Ask anyone." },
       { status: 400 },
     );
   }
   if (question.length > MAX_QUESTION) {
     return NextResponse.json(
-      { error: "Too long. Ryan stopped listening." },
+      { error: "Too long. Ryan stopped listening around the second sentence." },
       { status: 400 },
     );
   }
@@ -125,7 +125,10 @@ export async function POST(request: Request) {
   const userAgent = request.headers.get("user-agent");
   if (throttled(sessionId ?? ip ?? "anon")) {
     return NextResponse.json(
-      { error: "Easy. Ryan needs a minute." },
+      {
+        error:
+          "Easy, tiger. Ryan does one bad idea at a time. Give him a minute.",
+      },
       { status: 429 },
     );
   }

@@ -12,7 +12,7 @@ const THINK_MS = 1400;
 const COMPUTA = "Computa, what should I do?";
 
 const EXAMPLES = [
-  { icon: "💸", text: "Should I buy it?" },
+  { icon: "📺", text: "Should I buy the bigger TV?" },
   { icon: "🎮", text: "Should I buy a PS5?" },
   { icon: "🗑️", text: "Did you take out the trash?" },
   { icon: "🍕", text: "What should we eat?" },
@@ -29,12 +29,18 @@ const SUGGESTIONS = [
   "Can the trash wait until tomorrow?",
   "Do I really need to ask for directions?",
   "Is one more beer a good idea?",
-  "Should I start the project this weekend?",
+  "Should I start the deck this weekend?",
   "Was I right, though?",
   "Should we just order pizza?",
   "Can I fix it myself?",
   "Do I need another hat?",
   "Should I text the group chat about Vegas?",
+  "Where are my keys this time?",
+  "Should I shave the beard?",
+  "Should I buy GTA 6?",
+  "Is a fourth cooler too many coolers?",
+  "Should I mow, or does it look fine?",
+  "Do I need a truck?",
 ];
 const ROTATE_MS = 5000;
 
@@ -197,7 +203,10 @@ export default function AskRyan() {
       if (res.status === 429) {
         const data = await res.json().catch(() => ({}));
         await wait;
-        setError(data.error || "Easy. Ryan needs a minute.");
+        setError(
+          data.error ||
+            "Easy, tiger. Ryan does one bad idea at a time. Give him a minute.",
+        );
         setPhase(answer ? "answered" : "idle");
         return;
       }
@@ -235,7 +244,9 @@ export default function AskRyan() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError("Couldn't copy. Ryan blames the browser.");
+      setError(
+        "Couldn't copy. Ryan blames the browser. The browser blames Ryan.",
+      );
     }
   }
 
@@ -252,8 +263,9 @@ export default function AskRyan() {
             asked <em>Ryan?</em>
           </h1>
           <p className="lede">
-            Life is complicated. Bad decisions aren&rsquo;t. Ask anything, and
-            we&rsquo;ll point you toward whatever you were going to do anyway.
+            Life is complicated. Bad decisions aren&rsquo;t. Ask Ryan anything.
+            He&rsquo;ll consult his computer, then tell you to do whatever you
+            were going to do anyway.
           </p>
         </div>
         <figure className="portrait">
@@ -364,7 +376,7 @@ export default function AskRyan() {
 
       <section className="examples" aria-labelledby="examples-title">
         <h2 id="examples-title">Try a question</h2>
-        <p>Even if you know you shouldn&rsquo;t.</p>
+        <p>Ryan&rsquo;s heard worse. Mostly from Ryan.</p>
         <ul>
           {EXAMPLES.map((ex) => (
             <li key={ex.text}>
