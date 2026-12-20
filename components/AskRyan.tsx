@@ -25,7 +25,7 @@ const SUGGESTIONS = [
   "Do I need a bigger TV?",
   "Should I tell her what the grill cost?",
   "Is it too late for a second dinner?",
-  "Should I buy a PS5?",
+  "Should I buy an Xbox?",
   "Can the trash wait until tomorrow?",
   "Do I really need to ask for directions?",
   "Is one more beer a good idea?",
@@ -126,12 +126,22 @@ export default function AskRyan() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
+  // Phones get the native share sheet instead of a silent clipboard copy.
+  const [canShare, setCanShare] = useState(false);
   const [hint, setHint] = useState(0);
   const seen = useRef<string[]>([]);
   // Times each question has been asked before, ever. Drives escalation.
   const asks = useRef<Record<string, number>>({});
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setCanShare(
+      typeof navigator.share === "function" &&
+        window.matchMedia("(pointer: coarse)").matches,
+    );
+  }, []);
 
   useEffect(() => {
     const m = loadMemory();
@@ -176,11 +186,13 @@ export default function AskRyan() {
     const key = normalize(q);
     const round = Math.min(50, asks.current[key] ?? 0);
 
-    // Drop the iPhone keyboard so it does not sit on top of the answer.
-    inputRef.current?.blur();
+    // Drop the phone keyboard so it does not sit on top of the answer.
+    // Desktop keeps focus where it was for keyboard users.
+    if (window.matchMedia("(pointer: coarse)").matches) inputRef.current?.blur();
 
     setError("");
     setCopied(false);
+    setCopyError("");
     setAsked(q);
     setPhase("thinking");
 
@@ -231,6 +243,7 @@ export default function AskRyan() {
     setQuestion("");
     setError("");
     setCopied(false);
+    setCopyError("");
     setPhase("idle");
     inputRef.current?.focus();
   }
@@ -239,12 +252,22 @@ export default function AskRyan() {
     if (!answer) return;
     const line = answer.sub ? `${answer.title} ${answer.sub}` : answer.title;
     const text = `Q: ${asked}\nRyan: "${COMPUTA}"\nRyan: "${line}"\n\nhaveyouaskedryan.com`;
+    setCopyError("");
+    if (canShare) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch (err) {
+        // Closing the share sheet is not an error. Anything else: fall back to copy.
+        if ((err as Error)?.name === "AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError(
+      setCopyError(
         "Couldn't copy. Ryan blames the browser. The browser blames Ryan.",
       );
     }
@@ -306,12 +329,17 @@ export default function AskRyan() {
                 }
               }}
             />
-            <span id="question-count" className="count">
-              {question.length} / {MAX}
+            <span
+              id="question-count"
+              className={question ? "count" : "count count--hint"}
+            >
+              {question
+                ? `${question.length} / ${MAX}`
+                : "No question? Just hit Ask."}
             </span>
           </div>
 
-          <button type="submit" className="btn-primary" disabled={thinking}>
+          <button type="submit" className="btn-primary" aria-disabled={thinking}>
             {thinking ? "Asking…" : "Ask Ryan"}
             <DevilHeart />
           </button>
@@ -329,7 +357,7 @@ export default function AskRyan() {
             <div className="advice">
               <div className="advice-head">
                 <span className="badge" aria-hidden="true">
-                  <DevilHeart />
+                  <RyanIllustration thinking={thinking} />
                 </span>
                 <span>Your unofficial advice</span>
               </div>
@@ -355,7 +383,7 @@ export default function AskRyan() {
               {!thinking && answer && (
                 <div className="advice-actions">
                   <button type="button" className="btn-ghost" onClick={copy}>
-                    {copied ? "Copied" : "Copy advice"}
+                    {copied ? "Copied" : canShare ? "Share advice" : "Copy advice"}
                   </button>
                   <button
                     type="button"
@@ -368,6 +396,11 @@ export default function AskRyan() {
                     Ask another question
                   </button>
                 </div>
+              )}
+              {copyError && (
+                <p className="advice-note" role="alert">
+                  {copyError}
+                </p>
               )}
             </div>
           )}

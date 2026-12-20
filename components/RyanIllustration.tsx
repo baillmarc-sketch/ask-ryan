@@ -128,14 +128,16 @@ export default function RyanIllustration({ thinking }: { thinking: boolean }) {
           {/* horns */}
           <path
             d="M104 70 C90 58 84 40 90 20 C100 38 112 48 128 54 Z"
-            fill="#E8291C"
+            transform="translate(116 62) scale(1.3) translate(-116 -62)"
+            fill="#FF7A3D"
             stroke="#17140F"
             strokeWidth="4"
             strokeLinejoin="round"
           />
           <path
             d="M216 70 C230 58 236 40 230 20 C220 38 208 48 192 54 Z"
-            fill="#E8291C"
+            transform="translate(204 62) scale(1.3) translate(-204 -62)"
+            fill="#FF7A3D"
             stroke="#17140F"
             strokeWidth="4"
             strokeLinejoin="round"

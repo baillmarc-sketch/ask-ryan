@@ -13,7 +13,8 @@
   --field: #130b0b;
   --bone: #f6ebe4;
   --ash: #b3a199;
-  --ash-dim: #8a7972;
+  --ash-dim: #a39189;
+  --field-line: #7a4038;
   --fire: #e8291c;
   --fire-deep: #b5170f;
   --ember: #ff7a3d;
@@ -115,7 +116,7 @@ h1 {
   font-size: clamp(46px, 11vw, 76px);
   line-height: 1.02;
   letter-spacing: -0.035em;
-  margin: 0 0 20px;
+  margin: 0 0 30px;
 }
 
 h1 em {
@@ -220,13 +221,13 @@ h1 em {
   resize: vertical;
   -webkit-appearance: none;
   appearance: none;
-  border: 1px solid var(--card-line);
+  border: 1px solid var(--field-line);
   border-radius: 18px;
   background: var(--field);
   color: var(--bone);
   font: inherit;
   font-size: 19px;
-  padding: 18px 20px 38px;
+  padding: 18px 20px;
 }
 
 .field textarea::placeholder {
@@ -234,12 +235,18 @@ h1 em {
 }
 
 .count {
-  position: absolute;
-  right: 18px;
-  bottom: 12px;
+  display: block;
+  margin-top: 6px;
+  text-align: right;
   font-size: 14px;
   color: var(--ash-dim);
-  pointer-events: none;
+}
+
+/* Empty box: tell people they can just hit the button. */
+.count--hint {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ember);
 }
 
 .field textarea:focus-visible,
@@ -257,7 +264,7 @@ h1 em {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 12px;
   padding: 18px 20px;
   -webkit-appearance: none;
   appearance: none;
@@ -276,15 +283,34 @@ h1 em {
     filter 0.15s ease;
 }
 
-.btn-primary:hover:not(:disabled) {
-  filter: brightness(1.12);
+/* Hover only where there is a real pointer, or it sticks after a tap on phones. */
+@media (hover: hover) {
+  .btn-primary:hover:not([aria-disabled="true"]) {
+    filter: brightness(1.12);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--fire);
+    background: rgba(232, 41, 28, 0.08);
+  }
+
+  .example:hover:not(:disabled) {
+    border-color: var(--fire);
+    transform: translateY(-1px);
+  }
 }
 
-.btn-primary:active:not(:disabled) {
+.btn-primary:active:not([aria-disabled="true"]) {
   transform: translateY(1px);
 }
 
-.btn-primary:disabled {
+.btn-ghost:active,
+.example:active:not(:disabled) {
+  border-color: var(--fire);
+  background: rgba(232, 41, 28, 0.08);
+}
+
+.btn-primary[aria-disabled="true"] {
   opacity: 0.7;
   cursor: wait;
 }
@@ -325,22 +351,30 @@ h1 em {
   text-transform: uppercase;
 }
 
+/* Mini Ryan beside the answer, so the thinking wobble is visible on phones. */
 .badge {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--box);
-  border: 1px solid var(--box-line);
-  color: var(--fire);
-  font-size: 19px;
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+
+.badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .advice-q {
   margin: 16px 0 12px;
   color: var(--ash);
   overflow-wrap: anywhere;
+  /* A 500-character question should not push the answer off the screen. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .advice-box {
@@ -420,9 +454,21 @@ h1 em {
     background 0.15s ease;
 }
 
-.btn-ghost:hover {
+.advice-actions .btn-ghost {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+/* Sharing is the point, so the first action carries more weight. */
+.advice-actions .btn-ghost:first-child {
   border-color: var(--fire);
-  background: rgba(232, 41, 28, 0.08);
+  background: rgba(232, 41, 28, 0.14);
+}
+
+.advice-note {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--ember);
 }
 
 /* ---------- examples ---------- */
@@ -474,11 +520,6 @@ h1 em {
     transform 0.08s ease;
 }
 
-.example:hover:not(:disabled) {
-  border-color: var(--fire);
-  transform: translateY(-1px);
-}
-
 .example:disabled {
   opacity: 0.6;
 }
@@ -500,7 +541,7 @@ h1 em {
   margin-top: 48px;
   padding-top: 20px;
   border-top: 1px solid var(--card-line);
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ash-dim);
 }
 
@@ -531,7 +572,7 @@ h1 em {
     column-gap: 14px;
     row-gap: 0;
     align-items: center;
-    padding: 26px 0;
+    padding: 20px 0 22px;
   }
 
   .hero-copy {
@@ -563,7 +604,7 @@ h1 em {
     grid-row: 3;
     grid-column: 1 / -1;
     font-size: 17px;
-    margin-top: 18px;
+    margin-top: 14px;
     text-wrap: balance;
   }
 
@@ -572,8 +613,27 @@ h1 em {
     border-radius: 22px;
   }
 
+  .card-head {
+    gap: 4px 12px;
+    margin-bottom: 12px;
+  }
+
   .card label {
     font-size: 22px;
+  }
+
+  .status {
+    font-size: 13px;
+  }
+
+  /* Two lines tall, so the Ask button stays above the fold. */
+  .field textarea {
+    height: 94px;
+    min-height: 94px;
+  }
+
+  .advice-box {
+    padding: 20px 20px 22px;
   }
 
   .examples ul {

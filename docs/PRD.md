@@ -84,6 +84,8 @@ Asking the same question again escalates, like the reference. Ryan stops answeri
 
 **Starter questions:** the empty box rotates a starter question every 5 seconds (`SUGGESTIONS` and `ROTATE_MS` in `components/AskRyan.tsx`). Hitting Ask with an empty box asks the one showing, logged as `source = example`.
 
+**UI review pass (applied):** on phones the text box is two lines tall so the Ask button stays above the fold. Hover styles only apply on devices with a real pointer. A mini Ryan sits in the answer header so the thinking wobble is visible after the page scrolls. The counter sits under the box and becomes a "No question? Just hit Ask." hint when the box is empty. The echoed question is clamped to three lines. The first answer action is emphasized and reads "Share advice" on phones, where it opens the native share sheet (falls back to clipboard copy). Horns are ember orange so they read at small sizes. `--ash-dim` was lightened to pass contrast for the fine print and the footer notice.
+
 **House rule:** every request comes with "Computa, what should I do?". Ryan says it before every answer, it stays on the answer card, and it is in the copied text. One constant: `COMPUTA` in `components/AskRyan.tsx`.
 
 - 302 core + 21 gaming + 24 escalation (347 total), in `lib/quips.ts`. Each is `"Headline|Kicker"`. The kicker is optional. Check with `npm run check:quips` (count, dupes, length).
