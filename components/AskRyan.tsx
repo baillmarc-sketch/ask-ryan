@@ -180,7 +180,7 @@ export default function AskRyan() {
         <div className="hero-copy">
           <p className="eyebrow">Bad advice, from a husband</p>
           <h1>
-            Have you
+            Have you{" "}
             <br />
             asked <em>Ryan?</em>
           </h1>

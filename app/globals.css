@@ -515,29 +515,55 @@ h1 em {
 /* ---------- small screens ---------- */
 
 @media (max-width: 600px) {
+  /* Phones: one centered column. Logo, Ryan, headline, lede, then the box. */
   .top {
-    gap: 10px;
-    padding: 14px 0;
+    justify-content: center;
+    padding: 10px 0;
   }
 
   .top-tag {
-    font-size: 12px;
-    white-space: nowrap;
+    display: none;
   }
 
   .hero {
-    grid-template-columns: minmax(0, 1fr) 104px;
-    gap: 14px;
-    align-items: start;
-    padding: 30px 0 26px;
-  }
-
-  .hero .lede {
-    font-size: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    justify-items: center;
+    text-align: center;
+    padding: 26px 0 26px;
   }
 
   .portrait {
-    margin-top: 26px;
+    order: -1;
+    width: 128px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: clamp(34px, 11.4vw, 54px);
+    white-space: nowrap;
+    margin-bottom: 16px;
+  }
+
+  h1 br {
+    display: none;
+  }
+
+  h1 em {
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
+  }
+
+  .hero .lede {
+    font-size: 17px;
+    max-width: 20em;
+    margin: 0 auto;
+    text-wrap: balance;
   }
 
   .card {
@@ -559,16 +585,5 @@ h1 em {
   .advice-box,
   .advice-box--thinking .advice-title {
     animation: none;
-  }
-}
-
-/* Smallest iPhones: keep logo and tagline on one line. */
-@media (max-width: 360px) {
-  .logo {
-    font-size: 18px;
-  }
-
-  .top-tag {
-    font-size: 11px;
   }
 }
