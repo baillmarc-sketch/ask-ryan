@@ -17,7 +17,7 @@ Works with no env vars (answers still served, nothing logged).
 
 ## Logging
 
-Postgres (Neon via Vercel Storage). Set `DATABASE_URL` and that's it. The app creates the `ask_ryan_questions` table on its first write.
+Postgres (Neon via Vercel Storage). Set `DATABASE_URL` and that's it. The app creates the `ask_ryan_questions` table on its first write. Writes go over HTTPS with `@neondatabase/serverless`.
 
 - Vercel: Storage tab > Create Database > Neon > connect to this project. `DATABASE_URL` is injected. Redeploy.
 - Local: put `DATABASE_URL=postgres://...` in `.env.local`.

@@ -46,7 +46,7 @@ Reference: trustyourwife.com (advice site for husbands, answer is always "ask yo
 Fonts: Inter (UI), Source Serif 4 (answers, the highlighted headline word). Colors live as CSS variables at the top of `app/globals.css`.
 
 Top to bottom:
-1. Top bar: horned-heart logo "askryan" + "The advice you shouldn't take."
+1. Top bar: horned-heart logo "haveyouaskedryan.com" (stacks above the tagline on phones) + "The advice you shouldn't take."
 2. Hero: eyebrow "Bad advice, from a husband", headline "Have you asked *Ryan?*", intro, and illustrated Ryan (SVG): bald, beard, newsie cap, tinted shades, pink stripes, red horns poking out from behind the cap, hellfire tile background.
 3. Card: "What's on your mind?", 500 char box with the counter inside it, full-width red "Ask Ryan" button. Enter submits, Shift+Enter is a newline.
 4. On ask, Ryan's head wobbles for ~1.4s while he says **"Computa, what should I do?"**, then the answer reveals.
@@ -127,17 +127,19 @@ Asking the same question again escalates, like the reference. Ryan stops answeri
 | Styling | One plain CSS file, CSS variables for the palette | One page. No Tailwind needed. |
 | Fonts | Inter + Source Serif 4 via `next/font` | Mirrors the angel site's sans + serif pairing, self-hosted at build |
 | API | `POST /api/ask` (Node runtime) | Picks the quip and logs in one call |
-| Database | Neon Postgres via Vercel Storage, `pg` driver | Lives inside Vercel, free tier, env var injected automatically |
+| Database | Neon Postgres via Vercel Storage, `@neondatabase/serverless` HTTP driver (no TCP pool, one statement per call) | Lives inside Vercel, free tier, env var injected automatically |
 | Hosting | Vercel, team `Stint` | Asked for |
 
-Runtime deps: `next`, `react`, `react-dom`, `pg`. That's it.
+Runtime deps: `next`, `react`, `react-dom`, `@neondatabase/serverless`. That's it.
 
 ```
 app/
   layout.tsx          fonts, metadata
-  page.tsx            masthead, footer
+  page.tsx            top bar, footer
   globals.css         all styles
-  icon.svg            favicon
+  icon.svg            favicon (horned heart), plus favicon.ico and apple-icon.png (Ryan, 180px)
+  opengraph-image.png share card for iMessage / socials (1200x630), twitter-image.png is the same file
+                      regenerate all of these with scripts/make-share-assets.js against a running local server
   api/ask/route.ts    validate -> pick -> respond -> log (after response)
 components/
   AskRyan.tsx         client: form, states, answer card, chips
@@ -240,11 +242,11 @@ select coalesce(matched_category, 'none') as topic, count(*) from ask_ryan_quest
 
 **Backlog, in order**
 1. Real Ryan-isms. Collect 20 to 30 actual catchphrases, append to `lib/quips.ts`.
-2. OG share image (`app/opengraph-image.tsx`): illustration + "Have you asked Ryan?" so the link looks good in a group chat.
+2. ~~OG share image~~ Done: `app/opengraph-image.png`.
 3. Share button using the Web Share API on mobile (copy stays as fallback).
 4. `/log` page behind a password for reading questions without opening the SQL editor.
 5. Vercel Firewall rate limit on `/api/ask`.
-6. Custom domain (askryan.something). `ask-ryan.vercel.app` until then.
+6. ~~Custom domain~~ Done: https://www.haveyouaskedryan.com (apex redirects to www). `SITE` in `app/layout.tsx` drives canonical and share URLs.
 7. Stretch: "Ryan's greatest hits" page from `ask_ryan_top_quips`.
 
 ## 10. Acceptance (v1)

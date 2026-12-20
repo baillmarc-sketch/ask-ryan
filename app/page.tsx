@@ -7,7 +7,7 @@ export default function Home() {
       <header className="top">
         <a href="./" className="logo">
           <DevilHeart className="logo-mark" />
-          askryan
+          haveyouaskedryan.com
         </a>
         <span className="top-tag">The advice you shouldn&rsquo;t take.</span>
       </header>
@@ -18,7 +18,7 @@ export default function Home() {
 
       <footer className="footer">
         <p>
-          <strong>askryan</strong> · Ask, ignore, repeat.
+          <strong>haveyouaskedryan.com</strong> · Ask, ignore, repeat.
         </p>
         <p>
           *For entertainment. Not professional advice. Actual wives not

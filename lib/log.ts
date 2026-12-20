@@ -1,14 +1,17 @@
-// Question log. One row per ask, written to Postgres (Neon via Vercel Storage).
+// Question log. One row per ask, written to Neon Postgres over HTTPS.
 //
 // Env (server only, injected by the Vercel + Neon integration):
-//   DATABASE_URL   pooled Postgres connection string
+//   DATABASE_URL   Postgres connection string
 //
 // If it is missing, logging is skipped and the site still works.
 // The table is created on first write, so there is no migration to run.
+//
+// Uses Neon's HTTP driver: no sockets or pools to manage, which suits
+// serverless. It only talks to Neon, so local dev needs a Neon URL too.
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { Pool } from "pg";
+import { neon } from "@neondatabase/serverless";
 
 export type AskLog = {
   question: string;
@@ -24,44 +27,53 @@ export type AskLog = {
   user_agent: string | null;
 };
 
+type Sql = ReturnType<typeof neon<false, false>>;
+
 function connectionString(): string | undefined {
   return process.env.DATABASE_URL || process.env.POSTGRES_URL;
 }
 
-let pool: Pool | null = null;
-let ready: Promise<unknown> | null = null;
+let ready: Promise<void> | null = null;
 
-function getPool(url: string): Pool {
-  pool ??= new Pool({
-    connectionString: url,
-    max: 3,
-    idleTimeoutMillis: 10_000,
-    connectionTimeoutMillis: 5_000,
+// Runs db/schema.sql once per server instance, one statement at a time (the
+// HTTP driver takes a single statement per call). Every statement in the file
+// is idempotent, so repeat runs are harmless. Do not put a semicolon inside a
+// statement or a comment in that file.
+function ensureSchema(sql: Sql): Promise<void> {
+  ready ??= (async () => {
+    const file = readFileSync(
+      path.join(process.cwd(), "db/schema.sql"),
+      "utf8",
+    );
+    const statements = file
+      .replace(/^\s*--.*$/gm, "")
+      .split(";")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (const statement of statements) {
+      await sql.query(statement);
+    }
+  })().catch((err) => {
+    ready = null;
+    throw err;
   });
-  return pool;
-}
-
-// Runs db/schema.sql once per server instance. Every statement in it is
-// idempotent, so repeat runs are harmless.
-function ensureSchema(db: Pool): Promise<unknown> {
-  ready ??= db
-    .query(readFileSync(path.join(process.cwd(), "db/schema.sql"), "utf8"))
-    .catch((err) => {
-      ready = null;
-      throw err;
-    });
   return ready;
 }
 
 export async function logAsk(row: AskLog): Promise<boolean> {
   const url = connectionString();
-  if (!url) return false;
+  if (!url) {
+    console.warn("ask log skipped: DATABASE_URL is not set");
+    return false;
+  }
 
   try {
-    const db = getPool(url);
+    const sql = neon(url);
     // A schema hiccup (two cold starts racing) should not cost us the row.
-    await ensureSchema(db).catch((err) => console.error("ask schema failed", err));
-    await db.query(
+    await ensureSchema(sql).catch((err) =>
+      console.error("ask schema failed", err),
+    );
+    await sql.query(
       `insert into ask_ryan_questions
          (question, quip_id, quip_text, quip_category, matched_category,
           source, ask_round, session_id, country, referrer, user_agent)

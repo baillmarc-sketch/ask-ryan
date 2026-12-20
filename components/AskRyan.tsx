@@ -67,6 +67,9 @@ export default function AskRyan() {
     const key = normalize(q);
     const round = streak.current.question === key ? streak.current.round + 1 : 0;
 
+    // Drop the iPhone keyboard so it does not sit on top of the answer.
+    inputRef.current?.blur();
+
     setError("");
     setCopied(false);
     setAsked(q);
@@ -119,7 +122,7 @@ export default function AskRyan() {
   async function copy() {
     if (!answer) return;
     const line = answer.sub ? `${answer.title} ${answer.sub}` : answer.title;
-    const text = `Q: ${asked}\nRyan: "${COMPUTA}"\nRyan: "${line}"\n\n${location.host}`;
+    const text = `Q: ${asked}\nRyan: "${COMPUTA}"\nRyan: "${line}"\n\nhaveyouaskedryan.com`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -174,6 +177,7 @@ export default function AskRyan() {
               maxLength={MAX}
               rows={3}
               placeholder="Your question"
+              enterKeyHint="send"
               aria-describedby="question-count"
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => {
