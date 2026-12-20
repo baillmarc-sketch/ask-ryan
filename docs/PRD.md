@@ -197,11 +197,19 @@ Table `ask_ryan_questions`. Defined in `db/schema.sql`. The app runs that file o
 | country | text null | 2 letter code from Vercel's geo header |
 | referrer | text null | |
 | user_agent | text null | |
+| ip | text null | Visitor IP address (from Vercel's `x-real-ip`) |
+| city | text null | From Vercel's geo header. Approximate, and wrong on cellular or VPN fairly often |
+| region | text null | State / region code |
+| device | text null | Readable summary parsed from the user agent, e.g. `iPhone, iOS 18.1, Safari` |
+| screen | text null | `393x852@3` (width x height @ pixel ratio), sent by the browser. Hints at the phone model, which iPhones do not report |
+| timezone | text null | e.g. `America/New_York`, sent by the browser |
+| language | text null | First entry of `Accept-Language` |
 
 - Index on `created_at desc`.
 - The connection string is server only. The browser never touches the database, it only calls `/api/ask`.
-- Views: `ask_ryan_daily` (questions + visitors per day), `ask_ryan_top_quips` (most served).
-- **Not stored:** IP address, names, emails, cookies.
+- Views: `ask_ryan_daily` (questions + visitors per day), `ask_ryan_top_quips` (most served), `ask_ryan_visitors` (one row per browser with IP, location, device).
+- **Identifying who asked:** `session_id` is the most reliable handle (one per browser). IP, city, device and screen narrow it down but do not name anyone. The footer tells visitors this is collected. IP addresses are personal data under GDPR and similar laws, so keep the footer notice if this is ever shared beyond friends.
+- **Not stored:** names, emails, cookies.
 
 Env var (Vercel project, server only, injected by the Neon integration):
 ```
@@ -222,7 +230,7 @@ select coalesce(matched_category, 'none') as topic, count(*) from ask_ryan_quest
 | Risk | Handling |
 |---|---|
 | Log spam / bots | 500 char cap, per-instance throttle (20 / min per session). Weak across instances. Add a Vercel Firewall rate limit rule on `/api/ask` if it gets hit. |
-| People typing private stuff | Footer says questions are saved. No IPs stored. |
+| People typing private stuff | Footer says questions, IP, rough location and device are saved. |
 | Ryan's likeness | Illustration only. The repo is public, so the source photos are deliberately not committed. Get Ryan's OK before using a photo or his full name anywhere public. |
 | Free tier limits | Neon free scales to zero when idle and wakes on the next write (first log after a quiet spell is slower, the answer is not). If logging ever fails the site keeps answering; check Vercel runtime logs for `ask log failed`. |
 | Quip edits breaking history | Append only. `quip_text` is snapshotted per row as a backstop. |

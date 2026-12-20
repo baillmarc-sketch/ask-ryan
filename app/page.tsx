@@ -23,7 +23,8 @@ export default function Home() {
         <p>
           *For entertainment. Not professional advice. Actual wives not
           consulted, on purpose. Questions are saved so we can laugh at them
-          later, so don&rsquo;t type anything private.
+          later, along with your IP address, rough location and device, so
+          don&rsquo;t type anything private.
         </p>
       </footer>
     </div>

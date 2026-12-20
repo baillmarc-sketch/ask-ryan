@@ -23,6 +23,15 @@ create table if not exists ask_ryan_questions (
 alter table ask_ryan_questions
   add column if not exists ask_round integer not null default 0;
 
+-- Who asked: network and device details, so repeat askers can be told apart.
+alter table ask_ryan_questions add column if not exists ip text;
+alter table ask_ryan_questions add column if not exists city text;
+alter table ask_ryan_questions add column if not exists region text;
+alter table ask_ryan_questions add column if not exists device text;
+alter table ask_ryan_questions add column if not exists screen text;
+alter table ask_ryan_questions add column if not exists timezone text;
+alter table ask_ryan_questions add column if not exists language text;
+
 create index if not exists ask_ryan_questions_created_at_idx
   on ask_ryan_questions (created_at desc);
 
@@ -41,3 +50,21 @@ select quip_id, quip_text, count(*) as served
 from ask_ryan_questions
 group by 1, 2
 order by served desc;
+
+-- One row per visitor (browser), newest first. Start here to see who is asking.
+create or replace view ask_ryan_visitors as
+select
+  coalesce(session_id, ip, 'unknown') as visitor,
+  count(*)                            as questions,
+  min(created_at)                     as first_seen,
+  max(created_at)                     as last_seen,
+  max(ip)                             as ip,
+  max(city)                           as city,
+  max(region)                         as region,
+  max(country)                        as country,
+  max(device)                         as device,
+  max(screen)                         as screen,
+  max(timezone)                       as timezone
+from ask_ryan_questions
+group by 1
+order by last_seen desc;

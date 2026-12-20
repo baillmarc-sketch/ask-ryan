@@ -99,6 +99,18 @@ function withBruh(text: string) {
     .map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
 }
 
+// Screen size and timezone go in the log so askers can be told apart.
+function deviceHints() {
+  try {
+    return {
+      screen: `${screen.width}x${screen.height}@${window.devicePixelRatio || 1}`,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    };
+  } catch {
+    return {};
+  }
+}
+
 const normalize = (q: string) => q.trim().toLowerCase().replace(/\s+/g, " ");
 
 export default function AskRyan() {
@@ -179,6 +191,7 @@ export default function AskRyan() {
           round,
           sessionId: getSessionId(),
           avoid: seen.current,
+          ...deviceHints(),
         }),
       });
       if (res.status === 429) {
