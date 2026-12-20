@@ -92,6 +92,13 @@ function saveMemory(m: Memory) {
   }
 }
 
+// House style: every "bruh" in a quip is set in italics.
+function withBruh(text: string) {
+  return text
+    .split(/\b(bruh)\b/i)
+    .map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
+}
+
 const normalize = (q: string) => q.trim().toLowerCase().replace(/\s+/g, " ");
 
 export default function AskRyan() {
@@ -314,8 +321,8 @@ export default function AskRyan() {
                     <p className="advice-kicker">
                       Ryan: &ldquo;{COMPUTA}&rdquo;
                     </p>
-                    <p className="advice-title">{answer.title}</p>
-                    {answer.sub && <p className="advice-sub">{answer.sub}</p>}
+                    <p className="advice-title">{withBruh(answer.title)}</p>
+                    {answer.sub && <p className="advice-sub">{withBruh(answer.sub)}</p>}
                   </div>
                 )
               )}

@@ -8,6 +8,8 @@
 // - Only APPEND to a category. Quip ids are `${category}-${index}` and are
 //   stored in the questions log, so reordering or deleting breaks history.
 // - Keep headlines short. If it does not fit on an 8 ball, it is too long.
+// - "Bruh", never "bro". The site italicizes every "bruh" automatically
+//   (see `withBruh` in components/AskRyan.tsx), so write it plain here.
 // - Voice: the devil on your shoulder. Enabling, bro-y, and witty in a deadpan,
 //   mock-pompous way (think comedian one-liners). Swearing is welcome, f-bombs
 //   included, in roughly one line in twelve. Original jokes only: never lift a
@@ -74,7 +76,7 @@ const CANON: Record<Category, string[]> = {
   // 25
   no: [
     "No.|Respectfully. Lovingly. Fuck no.",
-    "Hard pass, bro.|Not even with your money.",
+    "Hard pass, bruh.|Not even with your money.",
     "My sources say no.|My sources are me.",
     "Don't count on it.|Or on me, before coffee.",
     "No, and I'd like it on the record that I said so.",
@@ -323,7 +325,7 @@ const CANON: Record<Category, string[]> = {
 
   // 15. Pure sass. Part of the general pool, so these can land on anything.
   bro: [
-    "Bro.|Come on.",
+    "Bruh.|Come on.",
     "Dude.|You know the answer. Don't make me say it.",
     "Who's asking?|Because the answer changes.",
     "Ask forgiveness, not permission.|It's cheaper and the paperwork's shorter.",
@@ -359,7 +361,7 @@ const CANON: Record<Category, string[]> = {
     "Approved. Stamped. Notarized.|Buy the damn thing.",
     "Yes.|I'll help set it up. I'll need to test it for a few hours.",
     "Buy it.|Nobody's ever regretted this. I refuse to look that up.",
-    "Yes, bro.|Order it before anyone talks you out of it.",
+    "Yes, bruh.|Order it before anyone talks you out of it.",
   ],
 
   // 24. Escalation, served when the same question keeps getting asked
@@ -367,12 +369,12 @@ const CANON: Record<Category, string[]> = {
   // with you. See AGAIN_TIER_SIZE. Not counted in the 250.
   again: [
     "You again?|Same question. Same guy. Same answer, probably.",
-    "Another opinion?|I've got opinions for days, bro. None of them are better.",
+    "Another opinion?|I've got opinions for days, bruh. None of them are better.",
     "Asked and answered.|But sure. Let's run it back.",
     "You're shopping for a different answer.|I respect the hustle.",
     "Second opinion, same idiot.|That's me. I'm the idiot.",
     "Computa says: still no clue.|I say: do it anyway.",
-    "Bro. I just told you.|Were you even listening? Now you know how it feels.",
+    "Bruh. I just told you.|Were you even listening? Now you know how it feels.",
     "Still here?|Go do the thing. I'll take the blame.",
     "We have escalated your request.|To me. It was already with me. Now I'm annoyed.",
     "You've been upgraded to Premium Ryan.|Same Ryan. He's had a beer.",

@@ -88,7 +88,7 @@ Asking the same question again escalates, like the reference. Ryan stops answeri
 
 - 250 core + 15 gaming + 24 escalation (289 total), in `lib/quips.ts`. Each is `"Headline|Kicker"`. The kicker is optional. Check with `npm run check:quips` (count, dupes, length).
 - Max length 100 chars for headline + kicker combined. Longest today is 85. Keep headlines short enough to sit on two lines on a phone.
-- Voice: the devil on your shoulder. Enabling, bro-y, and witty in a deadpan, mock-pompous way, like a comedian's one-liners (Steve Martin is the north star: absurd self-importance, said with a straight face). Swearing is welcome, f-bombs included, in roughly one line in twelve so it lands instead of numbing. No slurs, nothing sexual, no "ball and chain" stuff. He can roast the asker, but it stays affectionate. Original jokes only. Never lift a real comedian's line.
+- Voice: the devil on your shoulder. Enabling, bro-y, and witty in a deadpan, mock-pompous way, like a comedian's one-liners (Steve Martin is the north star: absurd self-importance, said with a straight face). Swearing is welcome, f-bombs included, in roughly one line in twelve so it lands instead of numbing. No slurs, nothing sexual, no "ball and chain" stuff. He can roast the asker, but it stays affectionate. It is "bruh", never "bro", and the site sets every "bruh" in italics automatically. Original jokes only. Never lift a real comedian's line.
 
 | Category | Count | Flavor |
 |---|---|---|
